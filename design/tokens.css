@@ -1,0 +1,80 @@
+/* Seats design tokens. Source of truth for colours, type, space, radii, motion.
+   DESIGN.md front matter mirrors these values; when they differ, this file wins. */
+:root {
+  color-scheme: dark;
+
+  /* colour roles */
+  --color-page: #0b1a2e;            /* page background */
+  --color-well: #0b0b14;            /* input wells, list heads, code boxes */
+  --color-surface: #16213e;         /* cards, lists, panels */
+  --color-surface-raised: #212d50;  /* hovered rows, skeleton bones */
+  --color-border: #2a3760;          /* decorative dividers only, never a control edge */
+  --color-border-strong: #6a77a0;   /* input and control edges: 3.6:1 on surface */
+  --color-text: #f4f4f8;            /* 15.9:1 page, 14.5:1 surface */
+  --color-text-muted: #a3a8bd;      /* 7.4:1 page, 6.7:1 surface */
+  --color-primary: #fbfaff;         /* primary pill fill */
+  --color-primary-hover: #e4e4ee;
+  --color-on-primary: #05050a;      /* text on primary, 19.6:1 */
+  --color-danger: #ff5c95;          /* cancel and error text: 6.0:1 page, 5.5:1 surface */
+  --color-danger-edge: #ff2d7a;     /* cancel border, invalid input edge, danger hover fill */
+  --color-confirmed: #5ee0a0;       /* confirmed badge: 10.5:1 page */
+  --color-waitlist: #9b7bff;        /* waitlist badge: 5.6:1 page, 5.1:1 surface */
+  --color-disabled-bg: #243052;
+  --color-disabled-text: #8e95b2;   /* disabled controls are exempt from AA; still legible */
+  --color-focus: #fbfaff;
+
+  /* brand beam: non-text only (seats meter, save-link rule). Its track is --color-well, where the purple end is 3.2:1. */
+  --color-beam-orange: #ff8a3d;
+  --color-beam-pink: #ff2d7a;
+  --color-beam-purple: #6a2bff;
+  --gradient-beam: linear-gradient(90deg, var(--color-beam-orange), var(--color-beam-pink), var(--color-beam-purple));
+
+  /* type: Inter, ratio 1.2, body 16px */
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-3xl: 2.074rem;
+  --text-4xl: 2.488rem;
+  --weight-light: 300;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --leading-body: 1.55;
+  --leading-heading: 1.15;
+
+  /* spacing, 4px base */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* radii */
+  --radius-sm: 0.75rem;   /* inputs, link box */
+  --radius-md: 1.25rem;   /* cards, lists, panels */
+  --radius-lg: 2.2rem;    /* large panels only */
+  --radius-pill: 999px;   /* buttons, badges, meter */
+
+  /* elevation: tone + border, no shadows on a dark page */
+  --shadow-none: none;
+
+  /* layout */
+  --content-max: 72rem;
+  --target: 44px;         /* smallest touch target */
+  /* breakpoints (media queries cannot read variables; use these values literally): sm 30rem, md 48rem, lg 64rem */
+
+  /* focus ring */
+  --focus-ring: 2px solid var(--color-focus);
+  --focus-offset: 3px;
+
+  /* motion */
+  --dur-micro: 120ms;     /* hover, press */
+  --dur-short: 200ms;     /* card lift, state change */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}
