@@ -1,0 +1,181 @@
+# AI log
+
+Moments where the human rejected, corrected, or significantly changed the AI's output.
+Feeds the "AI usage notes" section of the README.
+
+## 2026-12-18 22:43 +07 — Brainstorm pick for "Seats" reviewed and changed
+
+**What the AI proposed**
+A pick of ideas 1 + 2 + 3 + 10 + 11, plus #8 "notice on promotion: the promoted
+person sees it on their status page or in a log, no real email (~20 min)" as the
+one extra feature. #9 "organizer edits capacity" was marked "passes, not picked".
+#3 "no login" was framed as a convenience: a secret manage link for organizers and
+a personal cancel link for attendees. The questions to Moviq were to be sent
+"after /kit-grill, by 2026-12-19". The pick listed no Part 1 answers, no explicit
+assumptions list, no seed data and no commit-history plan.
+
+**Why it was wrong or not good enough**
+1. #8: with per-attendee cancel links, the status page already shows "Confirmed"
+   after promotion, so the notice adds almost nothing and reads as a token extra.
+2. Extra feature: the brief says "doing none is fine". The default should be none.
+   #7 (claim window) outranks #8 because it solves a real waitlist problem:
+   promoted people may no longer come.
+3. #9: lowering capacity requires a bump rule, which is exactly the kind of risk
+   the brief asks us to avoid. It should be dropped, not left "passing".
+4. #3: no login is a scope-reduction decision and must stay secure. The proposal
+   did not require unguessable tokens or keep emails off the public event page.
+5. #10: 2026-12-19 is a Saturday. Waiting cuts into Moviq's time to reply.
+6. Missing from the pick: Part 1 (half of the assessment), an explicit assumptions
+   list, seed data for a usable app after `docker compose up`, and a readable
+   commit history. All are named in the brief's submission list.
+
+**How it was verified**
+Reasoning against the brief's text ("doing none is fine", "make reasonable
+assumptions and write them down", "include any seed data we need", "readable
+commit history if possible", Part 1 + Part 2 "submit them together"). The weekday
+was checked with `date`: 2026-12-19 is a Saturday.
+
+**What we did instead**
+Final pick: 1 + 2 + 3 + 10 + 11, plus Part 1, an assumptions list (duplicate email
+per event, waitlisted person cancelling, signup for past events, time zone
+handling) and seed data, with a readable commit history. #3 is kept as a secure
+scope cut: cryptographically random tokens, no emails on the public page.
+Extra feature: none, or #7 only if more than 1 hour remains after core, tests and
+README. #8 and #9 dropped. Questions to Moviq sent now, each with its default
+assumption.
+
+## 2026-12-18 — Clarifying email to Moviq rejected
+
+**What the AI proposed**
+Send Moviq an email before building with two questions, each with a default:
+(1) should automatic promotion become a time-limited offer to accept, and
+(2) is Seats modelled on internal team events or public events.
+
+**Why it was wrong or not good enough**
+The human judged the questions too easy: both can be settled by a reasonable,
+written assumption, which the brief explicitly asks for ("make reasonable
+assumptions and write them down").
+
+**How it was verified**
+Reasoning against the brief's wording.
+
+**What we did instead**
+No email sent. Both points become README assumptions: promotion is automatic as
+written; events are public, with no organizer accounts and names only on the
+attendee list.
+
+## 2026-12-18 — Public attendee list: full names rejected
+
+**What the AI proposed**
+After three independent AI "cold readings" of the direction, the AI recommended
+(R9 A) showing attendees' full names on the public event page and flagging it in
+the README as personal data shown on purpose.
+
+**Why it was wrong or not good enough**
+The human chose the alternative: show first name + last initial only. A public
+page that anyone with the link can open should expose as little personal data as
+the feature needs; the brief only asks for "the attendee list".
+
+**How it was verified**
+Reasoning against the brief's wording and its note that the candidate is
+responsible for security.
+
+**What we did instead**
+The public attendee list and waitlist show first name + last initial
+(e.g. "Anna K."). Emails are never shown.
+
+## 2026-12-18 — Spec rules for re-signup, waitlist order, time zones and tests corrected
+
+**What the AI proposed**
+- Re-signup after cancelling: "the same email can sign up again and joins at the back."
+- Waitlist order: "the earliest waitlisted person (earliest signup) becomes Confirmed."
+- Time rules covered only "signups and cancels close at start; no events in the past".
+- Input limits: each limit "turns into a test at and just above the limit."
+
+**Why it was wrong or not good enough**
+- "Joins at the back" read as always waitlisted; a re-signup must be Confirmed when
+  seats are free and waitlisted only when full. The duplicate-email message also
+  reveals who is signed up (email enumeration) and needed noting.
+- "Earliest signup" implied ordering by created_at; timestamps can tie, so order must
+  come from a sequence column.
+- Time zone handling was missing: how times are stored, entered and shown.
+- Per-field boundary tests spend the small test budget on low-risk code.
+
+**How it was verified**
+Reasoning about the rules and the 3h budget.
+
+**What we did instead**
+Re-signup is Confirmed if seats are free, Waitlisted only if full; email enumeration
+is noted in the README. Waitlist ordered by a per-event sequence number. Times
+stored in UTC, entered in the browser's time zone, displayed with the zone. One
+combined validation test instead of per-field boundary tests.
+
+## 2026-12-18 — Name display rule and behaviour priority corrected
+
+**What the AI proposed**
+- Q10: a single name field; the public list shows "the first word plus the initial
+  of the last word" ("Anna Kim" becomes "Anna K.").
+- Q8: create-event as P2, on the grounds that seed data could provide events if
+  time ran out.
+
+**Why it was wrong or not good enough**
+- Q10: the first-word rule assumes given-name-first order. Vietnamese names put the
+  family name first, so "Nguyễn Văn An" would show as "Nguyễn A." — the family name
+  in full and the given name reduced to an initial, the opposite of the intent.
+- Q8: create-event is one of the brief's four required flows; it cannot be the
+  first thing cut.
+
+**How it was verified**
+Q10: a worked example with a real Vietnamese name. Q8: the brief's list of flows.
+
+**What we did instead**
+Separate first-name and last-name fields; the public list shows first name +
+initial of last name. All four required flows are P1; only the copy button is P2.
+
+## 2026-12-19 — A second AI's "concurrency" test was not concurrent
+
+**What the AI proposed**
+A second reviewer from another model family (agy), asked to write the test for
+V11 ("two people sign up at the same moment for the last seat"), proposed: "two
+requests dispatched concurrently via a barrier (`Promise.all`) against the signup
+endpoint", expecting exactly one Confirmed and one Waitlisted.
+
+**Why it was wrong or not good enough**
+`Promise.all` over HTTP requests does not guarantee the two database transactions
+overlap: the server can process them one after the other, so the test passes even
+with no locking at all. It would prove nothing about the race it claims to test.
+
+**How it was verified**
+Reasoning about where the race actually happens (inside the database
+transactions, not at the HTTP layer); two other readers flagged the same
+ambiguity in V11.
+
+**What we did instead**
+V11 (signup race) and V21 (two cancels at once) are tests of truly overlapping
+database transactions released together by a barrier. V20 (same email twice) is
+a database unique-constraint test: a second active insert is rejected, with no
+parallel requests.
+
+## 2026-12-19 09:20 — Design system: page colour too dark
+
+**What the AI proposed**
+In the design-system bake-off, all four of the near-identical dark specimens,
+the picked one included, used Moviq's near-black `#05050a` as the page colour,
+with navy `#0b1a2e` cards.
+
+**Why it was wrong or not good enough**
+The user: "look good but a bit too dark". Near-black copied the reference site's
+darkest colour without asking whether an app screen used for reading lists and
+filling forms should be that dark.
+
+**How it was verified**
+The user's own judgement of the rendered specimen. Contrast was then recomputed
+for the lighter option: text 14.5:1 on cards, muted text 6.7:1, error text
+5.5:1, waitlist text 5.1:1. The input border failed at 2.9:1 on the new card
+colour and was lightened to 3.6:1. A fresh review agent found the seats meter's
+purple end at 2.8:1 on the new page colour; the meter track moved to the darker
+well colour (3.2:1).
+
+**What we did instead**
+The page moved to Moviq's navy `#0b1a2e`, cards to `#16213e`, hover rows to
+`#212d50`; control borders lightened to `#6a77a0`.
