@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getSpot, type SpotView } from '../../../seats/index.ts';
+import { getSpot, type SpotStatus, type SpotView } from '../../../seats/index.ts';
 import { cancelAction } from '../../actions.ts';
 import { CancelButtons } from '../../ui/CancelButtons.tsx';
 import { LocalTime } from '../../ui/LocalTime.tsx';
@@ -23,7 +23,7 @@ export default async function StatusPage({
   if (!spot) notFound();
   const query = (await searchParams) ?? {};
   // Cancelling is possible only for an active spot before the start (V10, V12); the save-link box shows only then (brief Q5).
-  const canCancel = spot.status !== 'cancelled' && !spot.event.started;
+  const canCancel = isActive(spot.status) && !spot.event.started;
   const self = `/s/${token}`;
 
   return (
@@ -76,6 +76,21 @@ export default async function StatusPage({
       </div>
     </main>
   );
+}
+
+/** Confirmed and Waitlisted spots hold a place in line; every status is listed so a new one must be placed here. */
+function isActive(status: SpotStatus): boolean {
+  switch (status) {
+    case 'confirmed':
+    case 'waitlisted':
+      return true;
+    case 'cancelled':
+      return false;
+    default: {
+      const unknown: never = status;
+      throw new Error(`unknown spot status ${String(unknown)}`);
+    }
+  }
 }
 
 function Heading({ spot, justCancelled }: { spot: SpotView; justCancelled: boolean }) {
