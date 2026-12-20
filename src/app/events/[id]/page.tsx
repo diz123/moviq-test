@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getEventPage } from '../../../seats/index.ts';
+import { Meter } from '../../ui/Meter.tsx';
 import { LocalTime } from '../../ui/LocalTime.tsx';
 import { SignupForm } from '../../ui/SignupForm.tsx';
 
@@ -14,7 +15,6 @@ export default async function EventPageRoute({ params }: { params: Promise<{ id:
   const taken = ev.capacity - ev.seatsLeft;
   const full = ev.seatsLeft === 0;
   const waiting = ev.waitlist.length;
-  const pct = Math.round((taken / ev.capacity) * 100);
 
   return (
     <main className="wrap">
@@ -32,9 +32,7 @@ export default async function EventPageRoute({ params }: { params: Promise<{ id:
         <section className="box" aria-label={ev.started ? 'Seats' : undefined} aria-labelledby={ev.started ? undefined : 'su-h'}>
           <div className={full ? 'count is-full' : 'count'}>
             <strong>{`${ev.seatsLeft} ${ev.seatsLeft === 1 ? 'seat' : 'seats'} left`}</strong>
-            <div className="meter" role="img" aria-label={`${taken} of ${ev.capacity} seats taken`}>
-              <span style={{ width: `${pct}%`, ['--meter-track' as string]: `${pct ? (100 / pct) * 100 : 100}%` }} />
-            </div>
+            <Meter taken={taken} capacity={ev.capacity} />
             <p className="small muted num">{`${taken} of ${ev.capacity} taken${waiting ? `, ${waiting} waiting` : ''}`}</p>
           </div>
           {ev.started ? (
