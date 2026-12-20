@@ -22,7 +22,12 @@ export default function CreateEventPage() {
         <h1>Create event</h1>
       </header>
       <section className="card form-card narrow" aria-label="New event">
-        <form ref={form} action={action} noValidate>
+        <form ref={form} action={action} noValidate aria-describedby={state?.error ? 'form-e' : undefined} aria-busy={pending || undefined}>
+          {state?.error && (
+            <p className="form-error" role="alert" id="form-e">
+              {state.error}
+            </p>
+          )}
           <fieldset disabled={pending}>
             <div className="field">
               <label htmlFor="title">Title</label>
@@ -44,7 +49,12 @@ export default function CreateEventPage() {
                 </p>
               )}
             </div>
-            <StartsAtInput key={v.startsAtLocal} defaultLocal={v.startsAtLocal} error={f.startsAt} />
+            <StartsAtInput
+              key={v.startsAtLocal}
+              defaultLocal={v.startsAtLocal}
+              error={f.startsAt}
+              describedBy={state?.error ? 'form-e' : undefined}
+            />
             <div className="field">
               <label htmlFor="capacity">Capacity</label>
               <input
@@ -72,7 +82,14 @@ export default function CreateEventPage() {
             </div>
             <div className="actions">
               <button className="btn btn-primary" type="submit" aria-busy={pending || undefined}>
-                {pending ? 'Creating' : 'Create event'}
+                {pending ? (
+                  <>
+                    <span className="spinner" aria-hidden="true" />
+                    Creating event
+                  </>
+                ) : (
+                  'Create event'
+                )}
               </button>
               <Link className="btn btn-secondary" href="/">
                 All events

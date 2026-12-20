@@ -1,7 +1,8 @@
 // Raw form input is parsed and checked once, here; the rest of src/seats trusts the types.
 import type { FieldErrors } from './index.ts';
 
-const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isoWithZone = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/;
+const uuidRe =/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** A malformed id is "not found", never a Postgres cast error. */
 export function isUuid(s: string): boolean {
@@ -27,7 +28,9 @@ export function parseEventInput(
   if (length(title) < 1) fields.title = 'Enter a title';
   else if (length(title) > 100) fields.title = 'Use 100 characters or fewer';
 
-  const startsAt = new Date(text(raw.startsAt));
+  // Only a full ISO date-time with its zone: a string without one would be read in the server's zone.
+  const start = text(raw.startsAt);
+  const startsAt = isoWithZone.test(start) ? new Date(start) : new Date(NaN);
   if (Number.isNaN(startsAt.getTime())) fields.startsAt = 'Enter a date and time';
   else if (startsAt <= now) fields.startsAt = 'Pick a time in the future';
 
