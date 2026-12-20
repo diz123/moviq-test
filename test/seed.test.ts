@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DEMO_TOKEN, seed, seedIfDemo } from '../scripts/seed.ts';
 import Home from '../src/app/(home)/page.tsx';
 import StatusPage from '../src/app/s/[token]/page.tsx';
-import { cancel, getSpot } from '../src/seats/index.ts';
+import { cancel, createEvent, getEventPage, getSpot } from '../src/seats/index.ts';
 import { pool } from './helpers/db.ts';
 import { text } from './helpers/next.ts';
 
@@ -57,6 +57,14 @@ describe('the demo seed (V17)', () => {
     expect(await snapshot()).toEqual(before);
   });
 
+  it('S2: when an organizer already created an event, nothing is added', async () => {
+    const r = await createEvent({ title: 'Organizer retro', startsAt: '2026-12-19T05:00:00.000Z', capacity: '4' }, { now });
+    expect(r.ok).toBe(true);
+    const before = await snapshot();
+    expect(await seed({ now })).toBe('skipped');
+    expect(await snapshot()).toEqual(before);
+  });
+
   it('S3: the demo link cancels the demo attendee and promotes the first waitlisted', async () => {
     await seed({ now });
     expect(await cancel(DEMO_TOKEN, { now })).toEqual({ ok: true, status: 'cancelled', promoted: true });
@@ -68,6 +76,8 @@ describe('the demo seed (V17)', () => {
       ['Bích Ngọc', 'confirmed'],
       ['Minh Khôi', 'waitlisted'],
     ]);
+    const { rows: ev } = await pool.query<{ id: string }>('select id from event');
+    expect((await getEventPage(ev[0].id, { now }))?.waitlist).toEqual([{ name: 'Minh Khôi L.', position: 1 }]);
   });
 
   it('S4: the home page lists the seeded event as full; the demo link says Confirmed', async () => {
