@@ -69,7 +69,7 @@ Stack: Next.js (App Router, server actions), PostgreSQL 18, Drizzle ORM, Vitest.
 
 - **Copy link button** on the status page (the link is shown and can be selected by hand).
 - **Rate limiting and spam protection** are the next step: nothing stops one client from creating many events or signups.
-- **The event page loads every attendee and waitlisted person** with no limit or paging; fine at demo size, not for a large waitlist.
+- **No paging:** the event page loads every attendee and waitlisted person, and the home page lists every upcoming event; fine at demo size, not for a large waitlist or many events.
 - **No email**: no confirmation, no notice on promotion, no link recovery.
 - **Organizers cannot edit or delete events.**
 - **Known edge case:** without JavaScript, a double-click on "Yes, cancel" cancels once (the data is right) but ends on "This spot was cancelled earlier." instead of "Cancelled just now.".

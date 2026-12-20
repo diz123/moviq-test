@@ -17,8 +17,8 @@ export default function Loading() {
       </div>
       <ul className="events" aria-busy="true" aria-label="Upcoming events">
         {BONES.map((i) => (
-          <li key={i}>
-            <div className="card event-card skeleton" aria-hidden="true">
+          <li key={i} aria-hidden="true">
+            <div className="card event-card skeleton">
               <span className="bone" style={{ width: '80%', height: '1.5rem' }} />
               <span className="bone" style={{ width: '55%' }} />
               <span className="bone" style={{ width: '40%', height: '1.75rem', marginTop: 'var(--space-4)' }} />
