@@ -1,7 +1,7 @@
 'use server';
 
-import { redirect } from 'next/navigation';
-import { createEvent, PAST_START, type FieldErrors } from '../seats/index.ts';
+import { notFound, redirect } from 'next/navigation';
+import { createEvent, PAST_START, signup, type FieldErrors } from '../seats/index.ts';
 
 // Exported: the client create page types its useActionState with it (design Deviation, ticket 001).
 export type FormState = { fields?: FieldErrors; error?: string; values?: Record<string, string> } | null;
@@ -23,6 +23,12 @@ export async function createEventAction(_prev: FormState, form: FormData): Promi
   return { fields: r.fields, values: raw };
 }
 
-export async function signupAction(_prev: FormState, _form: FormData): Promise<FormState> {
-  throw new Error('not implemented (ticket 002)');
+export async function signupAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const raw = values(form);
+  const r = await signup(raw.eventId ?? '', raw);
+  if (r.ok) redirect(`/s/${r.token}`);
+  if (r.error === 'not_found') notFound();
+  if (r.error === 'invalid') return { fields: r.fields, values: raw };
+  if (r.error === 'duplicate_email') return { fields: { email: 'This email is already signed up for this event' }, values: raw };
+  return { error: 'Signup closed — this event has started.', values: raw };
 }

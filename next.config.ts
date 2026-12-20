@@ -1,5 +1,10 @@
 import type { NextConfig } from 'next';
 
-const config: NextConfig = {};
+const config: NextConfig = {
+  // The cancel link is the only key to a spot: never send it on in a Referer (V15).
+  async headers() {
+    return [{ source: '/s/:path*', headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }] }];
+  },
+};
 
 export default config;

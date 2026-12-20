@@ -1,8 +1,10 @@
 // The only module the app imports for data. Design: Types & contracts.
-import { eq } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, lt } from 'drizzle-orm';
 import { db } from '../db/client.ts';
-import { event } from '../db/schema.ts';
-import { isUuid, parseEventInput } from './parse.ts';
+import { event, spot } from '../db/schema.ts';
+import { withEventLock } from './lock.ts';
+import { isUuid, parseEventInput, parseSignupInput } from './parse.ts';
+import { hashToken, newToken } from './token.ts';
 
 export { PAST_START } from './parse.ts';
 
@@ -57,28 +59,111 @@ export async function createEvent(raw: Record<string, unknown>, opts: Options = 
   return { ok: true, id: row.id };
 }
 
-export async function getEventPage(id: string, opts: Options = {}): Promise<EventPage | null> {
-  if (!isUuid(id)) return null;
-  const [ev] = await db.select().from(event).where(eq(event.id, id));
-  if (!ev) return null;
-  const now = opts.now ?? new Date();
-  // shortcut: lists stay empty until signup exists (ticket 002 fills attending and waitlist).
+type EventRow = typeof event.$inferSelect;
+
+function summary(ev: EventRow, confirmed: number, now: Date): EventSummary {
   return {
     id: ev.id,
     title: ev.title,
     startsAt: ev.startsAt,
     capacity: ev.capacity,
-    seatsLeft: ev.capacity,
+    seatsLeft: Math.max(0, ev.capacity - confirmed),
     started: now >= ev.startsAt,
-    attending: [],
-    waitlist: [],
   };
 }
 
-export async function signup(_eventId: string, _raw: Record<string, unknown>, _opts: Options = {}): Promise<SignupResult> {
-  throw new Error('not implemented (ticket 002)');
+/** "Anna K.": the public form of a name (I4). */
+function publicName(firstName: string, lastName: string): string {
+  return `${firstName} ${[...lastName][0]}.`;
 }
 
-export async function getSpot(_token: string, _opts: Options = {}): Promise<SpotView | null> {
-  throw new Error('not implemented (ticket 002)');
+export async function getEventPage(id: string, opts: Options = {}): Promise<EventPage | null> {
+  if (!isUuid(id)) return null;
+  const [ev] = await db.select().from(event).where(eq(event.id, id));
+  if (!ev) return null;
+  // No email column is selected: the page cannot show what it never reads (I4).
+  const spots = await db
+    .select({ firstName: spot.firstName, lastName: spot.lastName, status: spot.status })
+    .from(spot)
+    .where(and(eq(spot.eventId, id), inArray(spot.status, ['confirmed', 'waitlisted'])))
+    .orderBy(asc(spot.seq));
+  const attending = spots.filter((s) => s.status === 'confirmed');
+  const waiting = spots.filter((s) => s.status === 'waitlisted');
+  return {
+    ...summary(ev, attending.length, opts.now ?? new Date()),
+    attending: attending.map((s) => ({ name: publicName(s.firstName, s.lastName), position: null })),
+    waitlist: waiting.map((s, i) => ({ name: publicName(s.firstName, s.lastName), position: i + 1 })),
+  };
+}
+
+/** True when the error is the partial unique index on active spots (I2). Drizzle wraps the pg error in `cause`. */
+function isActiveEmailClash(e: unknown): boolean {
+  type PgError = { code?: string; constraint?: string; cause?: unknown };
+  for (let x = e as PgError | undefined; x; x = x.cause as PgError | undefined) {
+    if (x.code === '23505' && x.constraint === 'spot_active_email') return true;
+  }
+  return false;
+}
+
+export async function signup(eventId: string, raw: Record<string, unknown>, opts: Options = {}): Promise<SignupResult> {
+  if (!isUuid(eventId)) return { ok: false, error: 'not_found' };
+  const parsed = parseSignupInput(raw);
+  if (!parsed.ok) return { ok: false, error: 'invalid', fields: parsed.fields };
+  const { firstName, lastName, email } = parsed.value;
+  const now = opts.now ?? new Date();
+  try {
+    const result = await withEventLock(eventId, opts, async (tx, ev): Promise<SignupResult> => {
+      if (now >= ev.startsAt) return { ok: false, error: 'started' };
+      const [{ n }] = await tx
+        .select({ n: count() })
+        .from(spot)
+        .where(and(eq(spot.eventId, eventId), eq(spot.status, 'confirmed')));
+      const status = n < ev.capacity ? 'confirmed' : 'waitlisted';
+      await tx.update(event).set({ nextSeq: ev.nextSeq + 1 }).where(eq(event.id, eventId));
+      const { token, hash } = newToken();
+      // The duplicate rule is the database's: a second active spot for this email fails here (design Deviation, ticket 002).
+      await tx.insert(spot).values({
+        eventId,
+        firstName,
+        lastName,
+        emailNormalized: email,
+        status,
+        seq: ev.nextSeq,
+        tokenHash: hash,
+      });
+      return { ok: true, token, status };
+    });
+    return result ?? { ok: false, error: 'not_found' };
+  } catch (e) {
+    if (isActiveEmailClash(e)) return { ok: false, error: 'duplicate_email' };
+    throw e;
+  }
+}
+
+export async function getSpot(token: string, opts: Options = {}): Promise<SpotView | null> {
+  const [row] = await db
+    .select({ spot, event })
+    .from(spot)
+    .innerJoin(event, eq(event.id, spot.eventId))
+    .where(eq(spot.tokenHash, hashToken(token)));
+  if (!row) return null;
+  const counted = async (status: 'confirmed' | 'waitlisted', beforeSeq?: number) => {
+    const [r] = await db
+      .select({ n: count() })
+      .from(spot)
+      .where(
+        and(
+          eq(spot.eventId, row.event.id),
+          eq(spot.status, status),
+          beforeSeq === undefined ? undefined : lt(spot.seq, beforeSeq),
+        ),
+      );
+    return r.n;
+  };
+  return {
+    event: summary(row.event, await counted('confirmed'), opts.now ?? new Date()),
+    firstName: row.spot.firstName,
+    status: row.spot.status,
+    position: row.spot.status === 'waitlisted' ? 1 + (await counted('waitlisted', row.spot.seq)) : null,
+  };
 }
