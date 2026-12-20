@@ -7,7 +7,7 @@ export default function NotFound() {
         <span aria-hidden="true">←</span>All events
       </Link>
       <div className="gone">
-        <h1>Event not found</h1>
+        <h1>Page not found</h1>
         <p className="muted">Check that the whole link was copied.</p>
       </div>
     </main>

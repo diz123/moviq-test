@@ -22,11 +22,16 @@ export function formatInZone(date: Date, timeZone: string): string {
   return `${parts.weekday} ${parts.day} ${parts.month} ${parts.year}, ${parts.hour}:${parts.minute} (${parts.timeZoneName})`;
 }
 
+/** The time in the zone of whoever runs this: the viewer, when it runs in the browser. */
+export function formatLocal(iso: string): string {
+  return formatInZone(new Date(iso), Intl.DateTimeFormat().resolvedOptions().timeZone);
+}
+
 /** Formats on the client only: the server does not know the viewer's zone (spec assumption). */
 export function LocalTime({ iso, className }: { iso: string; className?: string }) {
   const [text, setText] = useState('');
   useEffect(() => {
-    setText(formatInZone(new Date(iso), Intl.DateTimeFormat().resolvedOptions().timeZone));
+    setText(formatLocal(iso));
   }, [iso]);
   return (
     <time className={className} dateTime={iso}>

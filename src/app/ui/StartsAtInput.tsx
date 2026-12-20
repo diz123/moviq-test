@@ -8,17 +8,35 @@ export function localInputToUtc(value: string): string {
   return value && !Number.isNaN(d.getTime()) ? d.toISOString() : '';
 }
 
-/** The visible local input plus the hidden UTC `startsAt` the server reads (design decision O1). */
-export function StartsAtInput({ defaultLocal, error }: { defaultLocal?: string; error?: string }) {
+/** "GMT+7": the browser's offset on the given date (it can differ across a DST change). */
+function offsetOn(date: Date): string {
+  return (
+    new Intl.DateTimeFormat('en-GB', { timeZoneName: 'shortOffset' }).formatToParts(date).find((p) => p.type === 'timeZoneName')
+      ?.value ?? ''
+  );
+}
+
+/**
+ * The visible local input plus the hidden UTC `startsAt` the server reads (design decision O1).
+ * Both the UTC value and the zone hint are worked out only in the browser: a server render
+ * (after a failed submit) would read the local time in the server's zone.
+ */
+export function StartsAtInput({
+  defaultLocal,
+  error,
+  describedBy: extra,
+}: {
+  defaultLocal?: string;
+  error?: string;
+  describedBy?: string;
+}) {
   const [local, setLocal] = useState(defaultLocal ?? '');
-  const [zone, setZone] = useState('');
-  useEffect(() => {
-    const offset = new Intl.DateTimeFormat('en-GB', { timeZoneName: 'shortOffset' })
-      .formatToParts(new Date())
-      .find((p) => p.type === 'timeZoneName')?.value;
-    setZone(offset ?? '');
-  }, []);
-  const describedBy = [error && 'start-e', 'start-h'].filter(Boolean).join(' ');
+  const [inBrowser, setInBrowser] = useState(false);
+  useEffect(() => setInBrowser(true), []);
+
+  const utc = inBrowser ? localInputToUtc(local) : '';
+  const zone = inBrowser ? offsetOn(utc ? new Date(utc) : new Date()) : '';
+  const describedBy = [extra, error && !extra && 'start-e', 'start-h'].filter(Boolean).join(' ');
   return (
     <div className="field">
       <label htmlFor="start">Date and time</label>
@@ -33,8 +51,8 @@ export function StartsAtInput({ defaultLocal, error }: { defaultLocal?: string; 
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
       />
-      <input type="hidden" name="startsAt" value={localInputToUtc(local)} />
-      {error && (
+      <input type="hidden" name="startsAt" value={utc} />
+      {error && !extra && (
         <p className="error" id="start-e">
           {error}
         </p>
