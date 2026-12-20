@@ -327,3 +327,32 @@ The venue is invented ("Quán Hiên Nhà"; names keep their Vietnamese diacritic
 seed runs only when `SEED_DEMO` is exactly "1", which only the app service in
 `compose.yaml` sets; a test (S5) checks other values write nothing. The README will
 say the demo link is public on purpose.
+
+## 2026-12-20 15:20 — Signup: names and emails written to the server log (added late)
+
+This entry was missed when it happened; it is added at the end of the build, with the
+review record it comes from.
+
+**What the AI proposed**
+The signup code let any database error other than the duplicate-email one pass up
+unchanged ("any other DB error → thrown", in the design's failure path). It
+shipped with tests that never looked at what an error carries.
+
+**Why it was wrong or not good enough**
+Review round 1 of the signup work: a database error during signup writes the
+attendee's name and email into the server log. Drizzle puts the query's parameters in
+its error message, and Next.js logs any error a server action throws. The spec says
+personal data is never logged. The user approved the fix with one requirement: "the
+test must assert that neither the name nor the email appears in the log output".
+
+**How it was verified**
+A new test forces a real database clash during signup and captures console output,
+stdout, stderr and the printed error. It was run once with the fix removed and showed
+the raw "Failed query" message with the parameters; with the fix it shows only
+"database query failed (23505)" and none of the name or email.
+
+**What we did instead**
+Every seat change runs inside one locked transaction that turns a database error into
+an error holding only Postgres's code and constraint name; the duplicate-email check
+reads that code. The rule is written in the module's notes so the next change keeps
+it.
