@@ -44,3 +44,25 @@ export function parseEventInput(
   if (Object.keys(fields).length) return { ok: false, fields };
   return { ok: true, value: { title, startsAt, capacity } };
 }
+
+// shortcut: a format check only; whether the address receives mail is never checked (no email is sent).
+const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function name(v: unknown, empty: string, fields: FieldErrors, key: 'firstName' | 'lastName'): string {
+  const s = text(v);
+  if (length(s) < 1) fields[key] = empty;
+  else if (length(s) > 80) fields[key] = 'Use 80 characters or fewer';
+  return s;
+}
+
+export function parseSignupInput(
+  raw: Record<string, unknown>,
+): { ok: true; value: { firstName: string; lastName: string; email: string } } | { ok: false; fields: FieldErrors } {
+  const fields: FieldErrors = {};
+  const firstName = name(raw.firstName, 'Enter your first name', fields, 'firstName');
+  const lastName = name(raw.lastName, 'Enter your last name', fields, 'lastName');
+  const email = text(raw.email).toLowerCase();
+  if (email.length > 254 || !emailRe.test(email)) fields.email = 'Enter a valid email';
+  if (Object.keys(fields).length) return { ok: false, fields };
+  return { ok: true, value: { firstName, lastName, email } };
+}

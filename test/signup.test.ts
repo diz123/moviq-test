@@ -10,7 +10,7 @@ import { countEvents, pool } from './helpers/db.ts';
 import { text, thrownBy } from './helpers/next.ts';
 
 const now = new Date('2026-12-18T03:00:00.000Z');
-const startsAt = '2026-12-19T05:00:00.000Z';
+const startsAt = '2027-12-19T05:00:00.000Z';
 
 async function newEvent(capacity: number): Promise<string> {
   const r = await createEvent({ title: 'Team lunch', startsAt, capacity: String(capacity) }, { now });

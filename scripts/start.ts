@@ -9,6 +9,6 @@ await migrate(drizzle(pool), { migrationsFolder: 'drizzle' });
 await pool.end();
 console.log('migrations applied');
 
-const next = spawn('node_modules/.bin/next', ['start', '-p', '3000'], { stdio: 'inherit' });
+const next = spawn('node_modules/.bin/next', ['start', '-p', process.env.PORT ?? '3000'], { stdio: 'inherit' });
 for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => next.kill(sig));
 next.on('exit', (code) => process.exit(code ?? 0));
