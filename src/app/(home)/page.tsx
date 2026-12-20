@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { listUpcoming, type EventSummary } from '../../seats/index.ts';
+import { DEMO_EVENT_ID, listUpcoming, type EventSummary } from '../../seats/index.ts';
 import { LocalTime } from '../ui/LocalTime.tsx';
 import { Meter } from '../ui/Meter.tsx';
 
@@ -65,6 +65,7 @@ export default async function Home() {
                 <p className="when num">
                   <LocalTime iso={ev.startsAt.toISOString()} />
                 </p>
+                {ev.id === DEMO_EVENT_ID && <p className="small muted">Demo data</p>}
                 <div className="seats">
                   <strong>{`${ev.seatsLeft} ${ev.seatsLeft === 1 ? 'seat' : 'seats'} left`}</strong>
                   <span className="small muted num">{full ? `of ${ev.capacity}, waitlist open` : `of ${ev.capacity}`}</span>

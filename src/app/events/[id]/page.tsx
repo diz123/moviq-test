@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getEventPage } from '../../../seats/index.ts';
+import { DEMO_EVENT_ID, getEventPage } from '../../../seats/index.ts';
 import { Meter } from '../../ui/Meter.tsx';
 import { LocalTime } from '../../ui/LocalTime.tsx';
 import { SignupForm } from '../../ui/SignupForm.tsx';
@@ -27,6 +27,7 @@ export default async function EventPageRoute({ params }: { params: Promise<{ id:
           <p className="when num">
             <LocalTime iso={ev.startsAt.toISOString()} />
           </p>
+          {ev.id === DEMO_EVENT_ID && <p className="small muted">Demo data</p>}
         </header>
 
         <section className="box" aria-label={ev.started ? 'Seats' : undefined} aria-labelledby={ev.started ? undefined : 'su-h'}>

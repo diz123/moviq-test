@@ -2,6 +2,7 @@
 import { count } from 'drizzle-orm';
 import { db } from '../src/db/client.ts';
 import { event, spot } from '../src/db/schema.ts';
+import { DEMO_EVENT_ID } from '../src/seats/index.ts';
 import { hashToken, newToken } from '../src/seats/token.ts';
 
 /** Public on purpose: the README's demo cancel link. Only its hash is stored, like any other token (I3). */
@@ -27,7 +28,7 @@ export async function seed(opts: { now?: Date } = {}): Promise<'seeded' | 'skipp
     const startsAt = new Date(Math.floor((now.getTime() + 7 * 24 * HOUR) / HOUR) * HOUR);
     const [ev] = await tx
       .insert(event)
-      .values({ title: 'Team lunch at Quán Hiên Nhà', startsAt, capacity: 3, nextSeq: PEOPLE.length + 1 })
+      .values({ id: DEMO_EVENT_ID, title: 'Team lunch at Quán Hiên Nhà', startsAt, capacity: 3, nextSeq: PEOPLE.length + 1 })
       .returning({ id: event.id });
     await tx.insert(spot).values(
       PEOPLE.map(([firstName, lastName, emailNormalized, status], i) => ({
