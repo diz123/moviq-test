@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getSpot } from '../../../seats/index.ts';
+import { getSpot, type SpotStatus } from '../../../seats/index.ts';
 import { LocalTime } from '../../ui/LocalTime.tsx';
 import { PageUrl } from '../../ui/PageUrl.tsx';
 
@@ -21,13 +21,7 @@ export default async function StatusPage({ params }: { params: Promise<{ token: 
           <span aria-hidden="true">←</span>All events
         </Link>
         <header className="status-head">
-          {spot.status === 'waitlisted' ? (
-            <h1>
-              You’re on the waitlist — position <span className="num">{spot.position}</span>
-            </h1>
-          ) : (
-            <h1>You’re confirmed</h1>
-          )}
+          <Heading status={spot.status} position={spot.position} />
           <div className="event">
             <p className="event-name">
               <Link href={`/events/${spot.event.id}`}>{spot.event.title}</Link>
@@ -37,15 +31,41 @@ export default async function StatusPage({ params }: { params: Promise<{ token: 
             </p>
           </div>
         </header>
-        <section className="warn" aria-labelledby="save-h">
-          <p className="lead" id="save-h">
-            Save this link — it’s the only way to cancel.
-          </p>
-          <div className="linkbox">
-            <PageUrl id="link" path={`/s/${token}`} />
-          </div>
-        </section>
+        {spot.status !== 'cancelled' && (
+          <section className="warn" aria-labelledby="save-h">
+            <p className="lead" id="save-h">
+              Save this link — it’s the only way to cancel.
+            </p>
+            <div className="linkbox">
+              <PageUrl id="link" path={`/s/${token}`} />
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );
+}
+
+function Heading({ status, position }: { status: SpotStatus; position: number | null }) {
+  switch (status) {
+    case 'confirmed':
+      return <h1>You’re confirmed</h1>;
+    case 'waitlisted':
+      return (
+        <h1>
+          You’re on the waitlist — position <span className="num">{position}</span>
+        </h1>
+      );
+    case 'cancelled':
+      return (
+        <>
+          <h1>Your spot is cancelled</h1>
+          <p className="muted">This spot was cancelled earlier.</p>
+        </>
+      );
+    default: {
+      const unknown: never = status;
+      throw new Error(`unknown spot status ${String(unknown)}`);
+    }
+  }
 }

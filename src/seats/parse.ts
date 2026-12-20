@@ -62,7 +62,7 @@ export function parseSignupInput(
   const firstName = name(raw.firstName, 'Enter your first name', fields, 'firstName');
   const lastName = name(raw.lastName, 'Enter your last name', fields, 'lastName');
   const email = text(raw.email).toLowerCase();
-  if (email.length > 254 || !emailRe.test(email)) fields.email = 'Enter a valid email';
+  if (length(email) > 254 || !emailRe.test(email)) fields.email = 'Enter a valid email';
   if (Object.keys(fields).length) return { ok: false, fields };
   return { ok: true, value: { firstName, lastName, email } };
 }

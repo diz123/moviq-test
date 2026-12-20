@@ -1,7 +1,7 @@
 // Ticket 002 (lane L, locked): sign up, waitlist, duplicates, concurrency. Spec 001 T4–T7, T15.
 import { createHash } from 'node:crypto';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { signupAction } from '../src/app/actions.ts';
 import StatusPage from '../src/app/s/[token]/page.tsx';
 import { createEvent, getEventPage, getSpot, signup } from '../src/seats/index.ts';
@@ -10,7 +10,17 @@ import { countEvents, pool } from './helpers/db.ts';
 import { text, thrownBy } from './helpers/next.ts';
 
 const now = new Date('2026-12-18T03:00:00.000Z');
-const startsAt = '2027-12-19T05:00:00.000Z';
+const startsAt = '2026-12-19T05:00:00.000Z';
+
+/** The form action reads the real clock: run it at the tests' `now`, as pages.test.ts does. */
+async function atNow<T>(fn: () => Promise<T>): Promise<T> {
+  vi.useFakeTimers({ toFake: ['Date'], now });
+  try {
+    return await fn();
+  } finally {
+    vi.useRealTimers();
+  }
+}
 
 async function newEvent(capacity: number): Promise<string> {
   const r = await createEvent({ title: 'Team lunch', startsAt, capacity: String(capacity) }, { now });
@@ -84,7 +94,7 @@ describe('sign up', () => {
     const form = new FormData();
     for (const [k, v] of Object.entries({ eventId: id, firstName: 'Anna', lastName: 'Kim', email: 'anna@example.com' })) form.set(k, v);
 
-    const to = await thrownBy(() => signupAction(null, form));
+    const to = await atNow(() => thrownBy(() => signupAction(null, form)));
     expect(to).toMatch(/^\/s\/[A-Za-z0-9_-]{43}$/);
     const token = to.slice(3);
     expect(await getSpot(token, { now })).toMatchObject({ firstName: 'Anna', status: 'confirmed', position: null });
@@ -116,7 +126,7 @@ describe('sign up', () => {
 
       const form = new FormData();
       for (const [k, v] of Object.entries({ eventId: id, firstName: 'Anna', lastName: 'Kim', email: ' ANNA@Example.com ' })) form.set(k, v);
-      const state = await signupAction(null, form);
+      const state = await atNow(() => signupAction(null, form));
       expect(state?.fields?.email).toBe('This email is already signed up for this event');
       expect(await countSpots()).toBe(before);
     },

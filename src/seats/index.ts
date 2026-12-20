@@ -2,7 +2,7 @@
 import { and, asc, count, eq, inArray, lt } from 'drizzle-orm';
 import { db } from '../db/client.ts';
 import { event, spot } from '../db/schema.ts';
-import { withEventLock } from './lock.ts';
+import { type LockedEvent, QueryFailed, withEventLock } from './lock.ts';
 import { isUuid, parseEventInput, parseSignupInput } from './parse.ts';
 import { hashToken, newToken } from './token.ts';
 
@@ -59,9 +59,7 @@ export async function createEvent(raw: Record<string, unknown>, opts: Options = 
   return { ok: true, id: row.id };
 }
 
-type EventRow = typeof event.$inferSelect;
-
-function summary(ev: EventRow, confirmed: number, now: Date): EventSummary {
+function summary(ev: LockedEvent, confirmed: number, now: Date): EventSummary {
   return {
     id: ev.id,
     title: ev.title,
@@ -96,15 +94,6 @@ export async function getEventPage(id: string, opts: Options = {}): Promise<Even
   };
 }
 
-/** True when the error is the partial unique index on active spots (I2). Drizzle wraps the pg error in `cause`. */
-function isActiveEmailClash(e: unknown): boolean {
-  type PgError = { code?: string; constraint?: string; cause?: unknown };
-  for (let x = e as PgError | undefined; x; x = x.cause as PgError | undefined) {
-    if (x.code === '23505' && x.constraint === 'spot_active_email') return true;
-  }
-  return false;
-}
-
 export async function signup(eventId: string, raw: Record<string, unknown>, opts: Options = {}): Promise<SignupResult> {
   if (!isUuid(eventId)) return { ok: false, error: 'not_found' };
   const parsed = parseSignupInput(raw);
@@ -135,7 +124,10 @@ export async function signup(eventId: string, raw: Record<string, unknown>, opts
     });
     return result ?? { ok: false, error: 'not_found' };
   } catch (e) {
-    if (isActiveEmailClash(e)) return { ok: false, error: 'duplicate_email' };
+    // I2: the partial unique index on active spots refused a second active spot for this email.
+    if (e instanceof QueryFailed && e.code === '23505' && e.constraint === 'spot_active_email') {
+      return { ok: false, error: 'duplicate_email' };
+    }
     throw e;
   }
 }

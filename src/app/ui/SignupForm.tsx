@@ -4,9 +4,9 @@ import { useActionState, useEffect, useRef } from 'react';
 import { signupAction, type FormState } from '../actions.ts';
 
 type Name = 'firstName' | 'lastName' | 'email';
-const FIELDS: { name: Name; id: string; label: string; type?: string; autoComplete: string }[] = [
-  { name: 'firstName', id: 'fn', label: 'First name', autoComplete: 'given-name' },
-  { name: 'lastName', id: 'ln', label: 'Last name', autoComplete: 'family-name' },
+const FIELDS: { name: Name; id: string; label: string; type?: string; autoComplete: string; maxLength?: number }[] = [
+  { name: 'firstName', id: 'fn', label: 'First name', autoComplete: 'given-name', maxLength: 80 },
+  { name: 'lastName', id: 'ln', label: 'Last name', autoComplete: 'family-name', maxLength: 80 },
   { name: 'email', id: 'em', label: 'Email', type: 'email', autoComplete: 'email' },
 ];
 
@@ -23,17 +23,23 @@ export function SignupForm({ eventId, nextPosition }: { eventId: string; nextPos
   }, [state]);
 
   return (
-    <form ref={form} action={action} noValidate aria-busy={pending || undefined}>
+    <form
+      ref={form}
+      action={action}
+      noValidate
+      aria-describedby={state?.error ? 'su-e' : undefined}
+      aria-busy={pending || undefined}
+    >
       <h2 id="su-h">Sign up</h2>
       {state?.error && (
-        <p className="form-error" role="alert">
+        <p className="form-error" role="alert" id="su-e">
           {state.error}
         </p>
       )}
       <input type="hidden" name="eventId" value={eventId} />
       <fieldset disabled={pending}>
         <div className="fields">
-          {FIELDS.map(({ name, id, label, type, autoComplete }) => {
+          {FIELDS.map(({ name, id, label, type, autoComplete, maxLength }) => {
             const describedBy = [f[name] && `${id}-e`, name === 'email' && 'em-h'].filter(Boolean).join(' ');
             return (
               <div className="field" key={name}>
@@ -44,6 +50,7 @@ export function SignupForm({ eventId, nextPosition }: { eventId: string; nextPos
                   name={name}
                   type={type ?? 'text'}
                   autoComplete={autoComplete}
+                  maxLength={maxLength}
                   required
                   defaultValue={v[name]}
                   aria-invalid={f[name] ? true : undefined}
