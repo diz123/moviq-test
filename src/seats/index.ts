@@ -79,6 +79,10 @@ function publicName(firstName: string, lastName: string): string {
   return `${firstName} ${[...lastName][0]}.`;
 }
 
+export async function listUpcoming(_opts: Options = {}): Promise<EventSummary[]> {
+  throw new Error('not implemented');
+}
+
 export async function getEventPage(id: string, opts: Options = {}): Promise<EventPage | null> {
   if (!isUuid(id)) return null;
   const [ev] = await db.select().from(event).where(eq(event.id, id));
