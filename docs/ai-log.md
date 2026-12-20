@@ -280,3 +280,27 @@ user unlocked the locked test file for a one-line change.
 **What we did instead**
 `statusText` renders inside the same `atNow` helper. No assertion changed; 75 of 75
 tests pass. The user relocked the file.
+
+## 2026-12-20 18:20 — Cancel tests: T9 too weak, spec wording out of date
+
+**What the AI proposed**
+T9 (sign up again after cancelling a waitlisted spot) asserted only that the new spot
+is waitlisted at position 2 with a sequence above B's. The spec's V10, T13 and T14
+still said the page shows "Already cancelled".
+
+**Why it was wrong or not good enough**
+Review round 1: both T9 assertions already held for Anna's first, cancelled spot, so
+code that reused that row would pass and T9 would not prove "at the back of the line"
+(V7). The page shows the approved mockup text, not "Already cancelled". The user:
+"The spec and the tests must match", asked to be told first if any locked test
+asserted "Already cancelled", and allowed T9 only "the two assertions; don't change
+existing ones".
+
+**How it was verified**
+Two verifiers confirmed both findings. A search of the tests found no assertion of
+"Already cancelled". The T9 diff adds five lines and changes none.
+
+**What we did instead**
+T9 also checks Anna's two rows (`cancelled`, `waitlisted`) and that her new sequence
+is above her first. The spec's V10, T13 and T14 now quote "Your spot is cancelled"
+with "This spot was cancelled earlier.". The user relocked the test.

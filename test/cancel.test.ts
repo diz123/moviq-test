@@ -101,6 +101,11 @@ describe('V7: signing up again after a cancel', () => {
     const again = await join(id, 'Anna', 'anna@example.com');
     expect(await statusOf(again)).toMatchObject({ status: 'waitlisted', position: 2 });
     expect(await seqOf(again)).toBeGreaterThan(await seqOf(b));
+    const { rows } = await pool.query<{ status: string }>(
+      "select status from spot where email_normalized = 'anna@example.com' order by seq",
+    );
+    expect(rows.map((r) => r.status)).toEqual(['cancelled', 'waitlisted']);
+    expect(await seqOf(again)).toBeGreaterThan(await seqOf(first));
   });
 });
 
