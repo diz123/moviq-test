@@ -1,0 +1,10 @@
+# One image for the app and the test runner (ADR 0001).
+FROM node:26-slim
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+ENV NODE_ENV=production
+EXPOSE 3000
+CMD ["node", "scripts/start.ts"]
