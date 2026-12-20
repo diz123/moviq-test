@@ -356,3 +356,27 @@ Every seat change runs inside one locked transaction that turns a database error
 an error holding only Postgres's code and constraint name; the duplicate-email check
 reads that code. The rule is written in the module's notes so the next change keeps
 it.
+
+## 2026-12-21 — Home page review: demo data not labelled, time spent reported as wall clock
+
+**What the AI proposed**
+The demo seed showed its invented event and attendees with no label on screen; only
+the README said they were demo data. The README's "Time spent" gave about 12 hours,
+computed from the first to the last commit of the build day.
+
+**Why it was wrong or not good enough**
+The project's design rules ban unlabelled demo data, and two reviewers flagged it.
+The user chose a visible label: 'Add a small muted "Demo data" line on the seeded
+event. No locked test changes.' On time, the user: the commit span includes breaks;
+the README must give the real active time, and say that any time over 3 hours went to
+review and testing beyond the brief, without rounding it down.
+
+**How it was verified**
+A new locked test checks the seeded event is labelled on its card and its event page,
+and that an organizer's event with the same title is not. Screens were captured at
+desktop and phone widths on a fresh database.
+
+**What we did instead**
+The seed creates its event with a fixed id, and the pages label that id only, so the
+label cannot be copied by giving another event the same title. The time section uses
+the user's number.
