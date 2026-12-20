@@ -6,8 +6,8 @@ import { type LockedEvent, QueryFailed, withEventLock } from './lock.ts';
 import { isUuid, parseEventInput, parseSignupInput } from './parse.ts';
 import { hashToken, newToken } from './token.ts';
 
-/** The demo seed's event (scripts/seed.ts); pages label it "Demo data". */
-export const DEMO_EVENT_ID = 'de300000-0000-4000-8000-000000000001';
+/** The demo seed's event (scripts/seed.ts), a fixed UUIDv7; pages label it "Demo data". */
+export const DEMO_EVENT_ID = '01a29335-6600-7ca8-9d1b-edbd07b8a591';
 
 export { PAST_START } from './parse.ts';
 
