@@ -113,3 +113,13 @@ describe('database rules', () => {
     await expect(insert('confirmed', 2)).rejects.toMatchObject({ code: '23505', constraint: 'spot_active_email' });
   });
 });
+
+describe('create-rejected banner (re-review)', () => {
+  it('B: a start without a zone is a field error, not "has passed"', async () => {
+    const f = new FormData();
+    for (const [k, v] of Object.entries({ title: 'Team lunch', startsAt: '2026-12-25 12:00', capacity: '3' })) f.set(k, v);
+    const r = await createEventAction(null, f);
+    expect(r?.error).toBeUndefined();
+    expect(r?.fields).toEqual({ startsAt: 'Enter a date and time' });
+  });
+});

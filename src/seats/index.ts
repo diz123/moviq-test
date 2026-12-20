@@ -4,6 +4,8 @@ import { db } from '../db/client.ts';
 import { event } from '../db/schema.ts';
 import { isUuid, parseEventInput } from './parse.ts';
 
+export { PAST_START } from './parse.ts';
+
 export type SpotStatus = 'confirmed' | 'waitlisted' | 'cancelled';
 
 export type Field = 'title' | 'startsAt' | 'capacity' | 'firstName' | 'lastName' | 'email';
