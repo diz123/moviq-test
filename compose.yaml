@@ -30,6 +30,11 @@ services:
       DATABASE_URL: postgres://seats:seats-local-only@db:5432/seats_test
       ADMIN_DATABASE_URL: postgres://seats:seats-local-only@db:5432/seats
     command: ["npx", "vitest", "run"]
+    # Source mounted so a code change needs no image rebuild; node_modules stay the image's (Linux) copy.
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
     depends_on:
       db:
         condition: service_healthy

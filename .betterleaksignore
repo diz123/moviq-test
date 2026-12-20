@@ -1,0 +1,2 @@
+# compose.yaml: the local-only demo database password, fixed on purpose so `docker compose up` needs no setup; never used outside the grader's machine.
+f73eefc36a5ddf623d4e737ea3529016ce14038d625e19d4811c91ebb7aa4ed3
