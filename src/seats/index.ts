@@ -164,6 +164,26 @@ export async function getSpot(token: string, opts: Options = {}): Promise<SpotVi
   };
 }
 
-export async function cancel(_token: string, _opts: Options = {}): Promise<CancelResult> {
-  throw new Error('not implemented');
+export async function cancel(token: string, opts: Options = {}): Promise<CancelResult> {
+  const [found] = await db.select({ id: spot.id, eventId: spot.eventId }).from(spot).where(eq(spot.tokenHash, hashToken(token)));
+  if (!found) return { ok: false, error: 'not_found' };
+  const now = opts.now ?? new Date();
+  const result = await withEventLock(found.eventId, opts, async (tx, ev): Promise<CancelResult> => {
+    // Re-read under the lock: a cancel of the same link may have committed while this one waited (T28).
+    const [current] = await tx.select({ status: spot.status }).from(spot).where(eq(spot.id, found.id));
+    if (current.status === 'cancelled') return { ok: false, error: 'already_cancelled' }; // V10 before V12 (T14)
+    if (now >= ev.startsAt) return { ok: false, error: 'started' };
+    await tx.update(spot).set({ status: 'cancelled' }).where(eq(spot.id, found.id));
+    if (current.status !== 'confirmed') return { ok: true, status: 'cancelled', promoted: false };
+    // I5: the freed seat goes to the lowest-seq waitlisted spot, in this transaction.
+    const [head] = await tx
+      .select({ id: spot.id })
+      .from(spot)
+      .where(and(eq(spot.eventId, found.eventId), eq(spot.status, 'waitlisted')))
+      .orderBy(asc(spot.seq))
+      .limit(1);
+    if (head) await tx.update(spot).set({ status: 'confirmed' }).where(eq(spot.id, head.id));
+    return { ok: true, status: 'cancelled', promoted: Boolean(head) };
+  });
+  return result ?? { ok: false, error: 'not_found' };
 }

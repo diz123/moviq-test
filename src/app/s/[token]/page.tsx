@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getSpot, type SpotStatus } from '../../../seats/index.ts';
+import { getSpot, type SpotView } from '../../../seats/index.ts';
+import { cancelAction } from '../../actions.ts';
+import { CancelButtons } from '../../ui/CancelButtons.tsx';
 import { LocalTime } from '../../ui/LocalTime.tsx';
 import { PageUrl } from '../../ui/PageUrl.tsx';
 
@@ -11,6 +13,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false }, tit
 
 export default async function StatusPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ token: string }>;
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -18,6 +21,10 @@ export default async function StatusPage({
   const { token } = await params;
   const spot = await getSpot(token);
   if (!spot) notFound();
+  const query = (await searchParams) ?? {};
+  // Cancelling is possible only for an active spot before the start (V10, V12); the save-link box shows only then (brief Q5).
+  const canCancel = spot.status !== 'cancelled' && !spot.event.started;
+  const self = `/s/${token}`;
 
   return (
     <main className="wrap">
@@ -26,7 +33,7 @@ export default async function StatusPage({
           <span aria-hidden="true">←</span>All events
         </Link>
         <header className="status-head">
-          <Heading status={spot.status} position={spot.position} />
+          <Heading spot={spot} justCancelled={query.cancelled === '1'} />
           <div className="event">
             <p className="event-name">
               <Link href={`/events/${spot.event.id}`}>{spot.event.title}</Link>
@@ -36,27 +43,59 @@ export default async function StatusPage({
             </p>
           </div>
         </header>
-        {spot.status !== 'cancelled' && (
+        {canCancel && (
           <section className="warn" aria-labelledby="save-h">
             <p className="lead" id="save-h">
               Save this link — it’s the only way to cancel.
             </p>
             <div className="linkbox">
-              <PageUrl id="link" path={`/s/${token}`} />
+              <PageUrl id="link" path={self} />
             </div>
           </section>
         )}
+        {canCancel &&
+          (query.step === 'cancel' ? (
+            <section className="cancel-zone" aria-labelledby="cc-h">
+              <div className="confirm">
+                <p className="lead" id="cc-h" tabIndex={-1}>
+                  Cancel your spot? This can’t be undone.
+                </p>
+                <form action={cancelAction}>
+                  <input type="hidden" name="token" value={token} />
+                  <CancelButtons backHref={self} questionId="cc-h" />
+                </form>
+              </div>
+            </section>
+          ) : (
+            <section className="cancel-zone" aria-label="Cancel">
+              <Link className="btn btn-danger" href={`${self}?step=cancel`}>
+                Cancel my spot
+              </Link>
+            </section>
+          ))}
       </div>
     </main>
   );
 }
 
-function Heading({ status, position }: { status: SpotStatus; position: number | null }) {
+function Heading({ spot, justCancelled }: { spot: SpotView; justCancelled: boolean }) {
+  const { status, position } = spot;
+  const started = spot.event.started;
   switch (status) {
     case 'confirmed':
-      return <h1>You’re confirmed</h1>;
-    case 'waitlisted':
       return (
+        <>
+          <h1>You’re confirmed</h1>
+          {started && <p className="muted">This event has started, so the spot can no longer be cancelled.</p>}
+        </>
+      );
+    case 'waitlisted':
+      return started ? (
+        <>
+          <h1>You’re still on the waitlist</h1>
+          <p className="muted">The event started before a seat opened.</p>
+        </>
+      ) : (
         <h1>
           You’re on the waitlist — position <span className="num">{position}</span>
         </h1>
@@ -65,7 +104,7 @@ function Heading({ status, position }: { status: SpotStatus; position: number | 
       return (
         <>
           <h1>Your spot is cancelled</h1>
-          <p className="muted">This spot was cancelled earlier.</p>
+          <p className="muted">{justCancelled ? 'Cancelled just now.' : 'This spot was cancelled earlier.'}</p>
         </>
       );
     default: {
