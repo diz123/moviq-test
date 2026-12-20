@@ -78,9 +78,9 @@ Stack: Next.js (App Router, server actions), PostgreSQL 18, Drizzle ORM, Vitest.
 
 ## Time spent
 
-> **Draft, computed from commit times — to be corrected by the author.** Reading the brief, planning and design (2026-12-18 and 19) are not in these numbers.
-
-- Build (Part 2) commits on 2026-12-20 run from 11:33 to 23:31, about 12 hours of wall-clock time. That span includes long waits for review agents and for my approvals; active time was less.
+- **Active build time (Part 2): about 1 hour**, by my own count.
+- The commits on 2026-12-20 run from 11:33 to 23:31. That span includes breaks and waits for review agents and my approvals; any time over 3h went to review and testing beyond the brief.
+- Reading the brief, planning and design (2026-12-18 and 19) are not in these numbers.
 
 ## AI usage notes
 
