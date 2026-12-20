@@ -1,7 +1,7 @@
 'use server';
 
 import { notFound, redirect } from 'next/navigation';
-import { createEvent, PAST_START, signup, type FieldErrors } from '../seats/index.ts';
+import { cancel, createEvent, PAST_START, signup, type FieldErrors } from '../seats/index.ts';
 
 // Exported: the client create page types its useActionState with it (design Deviation, ticket 001).
 export type FormState = { fields?: FieldErrors; error?: string; values?: Record<string, string> } | null;
@@ -33,6 +33,11 @@ export async function signupAction(_prev: FormState, form: FormData): Promise<Fo
   return { error: 'Signup closed — this event has started.', values: raw };
 }
 
-export async function cancelAction(_form: FormData): Promise<void> {
-  throw new Error('not implemented');
+export async function cancelAction(form: FormData): Promise<void> {
+  const raw = form.get('token');
+  const token = typeof raw === 'string' ? raw : '';
+  const r = await cancel(token);
+  if (!r.ok && r.error === 'not_found') notFound();
+  // The token matched a spot, so it is safe to put back in the URL. Already cancelled or started: the page says which.
+  redirect(r.ok ? `/s/${token}?cancelled=1` : `/s/${token}`);
 }
