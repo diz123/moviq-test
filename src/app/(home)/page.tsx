@@ -9,8 +9,9 @@ export default async function Home() {
   let events: EventSummary[];
   try {
     events = await listUpcoming();
-  } catch {
-    // home-error: the page says what to do; the error itself stays in the server log.
+  } catch (err) {
+    // home-error: the page says what to do; the error goes to the server log (the query holds no personal data).
+    console.error('home: listUpcoming failed', err);
     return (
       <main className="wrap">
         <header className="page-head">
@@ -35,7 +36,7 @@ export default async function Home() {
         <header className="page-head">
           <h1>Upcoming events</h1>
         </header>
-        <section className="empty" aria-labelledby="em-h">
+        <section className="empty-panel" aria-labelledby="em-h">
           <h2 id="em-h">No upcoming events</h2>
           <p className="muted">Events you create show up here, soonest first.</p>
           <Link className="btn btn-primary" href="/events/new">

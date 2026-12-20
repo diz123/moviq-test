@@ -19,6 +19,7 @@ const PEOPLE = [
 /** One full event with a waitlist; Anna Kim holds the demo link. Does nothing if any event exists. */
 export async function seed(opts: { now?: Date } = {}): Promise<'seeded' | 'skipped'> {
   const now = opts.now ?? new Date();
+  // Not through withEventLock/signup: it needs the fixed demo token, and it only writes a new event into an empty database before the server starts.
   return db.transaction(async (tx) => {
     const [{ n }] = await tx.select({ n: count() }).from(event);
     if (n > 0) return 'skipped';
