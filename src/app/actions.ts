@@ -22,3 +22,7 @@ export async function createEventAction(_prev: FormState, form: FormData): Promi
   }
   return { fields: r.fields, values: raw };
 }
+
+export async function signupAction(_prev: FormState, _form: FormData): Promise<FormState> {
+  throw new Error('not implemented (ticket 002)');
+}
