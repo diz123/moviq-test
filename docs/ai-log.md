@@ -179,3 +179,58 @@ well colour (3.2:1).
 **What we did instead**
 The page moved to Moviq's navy `#0b1a2e`, cards to `#16213e`, hover rows to
 `#212d50`; control borders lightened to `#6a77a0`.
+
+## 2026-12-20 13:40 — Signup tests: the case table was too weak in four places
+
+**What the AI proposed**
+A case table for signup, the waitlist and the status page. Validation rejected empty
+and too-long names, but not names of only spaces, and not capacity -1. Duplicate
+emails were tested one after another, enforced by a check in the app with the
+database index as a backstop. The two-signup race checked the statuses but not the
+row count. The `Referrer-Policy` header was to be checked through the Next.js config
+(`headers()`), plus a `curl -I` by hand.
+
+**Why it was wrong or not good enough**
+The user: spaces-only names and capacity -1 must be rejected, trimmed before the
+empty check. Two signups with the same email at the same time must leave exactly one
+row, "enforced by a DB unique index, not an app-level check". A cancelled signup may
+sign up again with the same email, so the index covers active spots only. The race
+test runs on real Postgres with no mocks and also asserts 2 rows. The header must be
+asserted "on a real HTTP response from the running app, not only via the Next
+config", and the log check must cover the request log, "since the token is in the
+URL path". A config check proves the setting exists, not that a response carries it.
+
+**How it was verified**
+New locked tests: T4 with the extra inputs; T7b, two concurrent signups with the same
+email held at a barrier, 20 runs, exactly 1 row; T7c, signing up again after a
+cancel; T15 asserting 2 rows in each of 50 runs; T20, which builds the app, starts
+the real server, fetches `/s/<token>` over HTTP, checks the header on a 200 and a
+404, and checks that none of the server's output holds the token.
+
+**What we did instead**
+Signup inserts and lets the partial unique index refuse a second active spot; the
+app-level check was removed (recorded in the design as an approved Deviation). The
+start script reads `PORT` so the test can run the real server beside the app.
+
+## 2026-12-20 14:30 — Signup tests: a start date that only moved the failure
+
+**What the AI proposed**
+Three locked tests failed because their event started on 2026-12-19, already past by
+the real clock that the signup form action uses. The AI asked to unlock the file and
+change the start to 2027-12-19.
+
+**Why it was wrong or not good enough**
+Two reviewers and both verifiers in round 1: it only moves the failure to December
+2027, and it is a second way of handling time in the same ticket (`pages.test.ts`
+fakes the clock). The user approved the fix with a constraint: "only replace the
+hard-coded 2027 date with a faked clock around the form-action calls, matching
+pages.test.ts. Do not change, remove or loosen any assertion", and asked to see the
+diff before relocking.
+
+**How it was verified**
+The diff of `test/signup.test.ts` shows only the import, the start date back to
+2026-12-19, an `atNow` helper and the two form-action calls wrapped in it; no
+`expect` line changed. All 24 tests in the file pass.
+
+**What we did instead**
+The form-action calls run on a faked clock at the tests' fixed `now`.
