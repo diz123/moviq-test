@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 // shortcut: a bare entry point until the home page lists upcoming events (ticket 004).
-export default function Home() {
+export default async function Home() {
   return (
     <main className="wrap">
       <header className="page-head">

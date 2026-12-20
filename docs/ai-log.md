@@ -304,3 +304,26 @@ Two verifiers confirmed both findings. A search of the tests found no assertion 
 T9 also checks Anna's two rows (`cancelled`, `waitlisted`) and that her new sequence
 is above her first. The spec's V10, T13 and T14 now quote "Your spot is cancelled"
 with "This spot was cancelled earlier.". The user relocked the test.
+
+## 2026-12-20 19:00 — Seed data: a real brand name, and no guard against production
+
+**What the AI proposed**
+Seed data for the demo: one event "Team lunch at Phở Hòa", and a fixed, public demo
+cancel token, seeded whenever the `event` table is empty.
+
+**Why it was wrong or not good enough**
+The user: "use a made-up venue name instead of 'Phở Hòa' (it's a real brand)", and
+"the seed must only run in dev/demo, never in production. The README states the demo
+link is public on purpose." Seeding on any empty database would put a known cancel
+link into a fresh production database; a real brand name in demo data suggests a
+link to that business.
+
+**How it was verified**
+The user's own knowledge of the brand; reading the plan showed nothing stopped the
+seed from running outside the demo.
+
+**What we did instead**
+The venue is invented ("Quán Hiên Nhà"; names keep their Vietnamese diacritics). The
+seed runs only when `SEED_DEMO` is exactly "1", which only the app service in
+`compose.yaml` sets; a test (S5) checks other values write nothing. The README will
+say the demo link is public on purpose.
