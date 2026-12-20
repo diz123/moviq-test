@@ -5,7 +5,7 @@ export default defineConfig({
     include: ['test/**/*.test.ts', 'test/**/*.test.tsx'],
     // One time zone for every run, so time-label assertions are stable (T21).
     env: { TZ: 'Asia/Ho_Chi_Minh' },
-    passWithNoTests: true,
+    globalSetup: ['test/helpers/global-setup.ts'],
     // Tests share one database: run files one after another.
     fileParallelism: false,
   },
