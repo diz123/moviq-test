@@ -48,7 +48,7 @@ export default async function EventPageRoute({ params }: { params: Promise<{ id:
           <section aria-labelledby="att-h">
             <div className="list-head">
               <h2 id="att-h">{`Attending (${ev.attending.length} of ${ev.capacity})`}</h2>
-              {waiting > 0 && <a className="jump" href="#waitlist">{`Jump to waitlist (${waiting})`}</a>}
+              <a className="jump" href="#waitlist">{`Jump to waitlist (${waiting})`}</a>
             </div>
             <ul className="list">
               {ev.attending.length === 0 && <li className="row empty">No one has signed up yet</li>}
