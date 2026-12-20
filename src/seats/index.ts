@@ -42,6 +42,10 @@ export type SignupResult =
   | { ok: false; error: 'not_found' | 'started' | 'duplicate_email' }
   | { ok: false; error: 'invalid'; fields: FieldErrors };
 
+export type CancelResult =
+  | { ok: true; status: 'cancelled'; promoted: boolean }
+  | { ok: false; error: 'not_found' | 'already_cancelled' | 'started' };
+
 export type CreateResult = { ok: true; id: string } | { ok: false; error: 'invalid'; fields: FieldErrors };
 
 export interface Options {
@@ -158,4 +162,8 @@ export async function getSpot(token: string, opts: Options = {}): Promise<SpotVi
     status: row.spot.status,
     position: row.spot.status === 'waitlisted' ? 1 + (await counted('waitlisted', row.spot.seq)) : null,
   };
+}
+
+export async function cancel(_token: string, _opts: Options = {}): Promise<CancelResult> {
+  throw new Error('not implemented');
 }

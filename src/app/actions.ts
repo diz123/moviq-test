@@ -32,3 +32,7 @@ export async function signupAction(_prev: FormState, form: FormData): Promise<Fo
   if (r.error === 'duplicate_email') return { fields: { email: 'This email is already signed up for this event' }, values: raw };
   return { error: 'Signup closed — this event has started.', values: raw };
 }
+
+export async function cancelAction(_form: FormData): Promise<void> {
+  throw new Error('not implemented');
+}

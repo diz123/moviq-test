@@ -9,7 +9,12 @@ export const dynamic = 'force-dynamic';
 // The URL is the cancel key: keep it out of search engines and tab titles shared elsewhere.
 export const metadata: Metadata = { robots: { index: false, follow: false }, title: 'Your spot · Seats' };
 
-export default async function StatusPage({ params }: { params: Promise<{ token: string }> }) {
+export default async function StatusPage({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { token } = await params;
   const spot = await getSpot(token);
   if (!spot) notFound();
