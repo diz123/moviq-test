@@ -234,3 +234,27 @@ The diff of `test/signup.test.ts` shows only the import, the start date back to
 
 **What we did instead**
 The form-action calls run on a faked clock at the tests' fixed `now`.
+
+## 2026-12-20 16:10 — Cancel tests: two races missing from the case table
+
+**What the AI proposed**
+A case table for cancel and promotion with one concurrency case: two different
+confirmed attendees cancelling at once (spec T23).
+
+**Why it was wrong or not good enough**
+The user asked to confirm the table covered "Same cancel link submitted twice
+concurrently: exactly one cancel and one promotion happen" and "A confirmed attendee
+cancels while a new person signs up at the same moment, with a waitlist: the freed
+seat goes to the waitlist head, and the new signup lands at the back of the
+waitlist", to be run "with a barrier, many runs, against real Postgres". It covered
+neither: a double-submitted cancel and a cancel racing a signup are the two races a
+real user causes most easily, and either could promote two people or give the seat
+to the newcomer.
+
+**How it was verified**
+Checked the table against both races: only T23 (two different spots) had a barrier.
+
+**What we did instead**
+Added T28 (the same link twice, 50 runs: one cancel, one promotion, the other gets
+"already cancelled") and T29 (cancel and signup together, 50 runs: the waitlist head
+gets the seat, the newcomer lands last), both with a barrier on real Postgres.

@@ -1,7 +1,7 @@
-// Ticket 002 (lane L, locked): T20 (V15) against the real server over HTTP, its whole output captured.
+// Tickets 002 and 003 (lane L, locked): T20 (V15) against the real server over HTTP, its whole output captured.
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createEvent, signup } from '../src/seats/index.ts';
+import { createEvent, getSpot, signup } from '../src/seats/index.ts';
 import './helpers/db.ts';
 
 const port = 3100;
@@ -42,5 +42,39 @@ describe('T20 (V15) status page over HTTP', () => {
     await new Promise((res) => setTimeout(res, 500));
     expect(output).toContain('Ready');
     for (const t of [r.token, altered]) expect(output).not.toContain(t);
+  });
+
+  it('cancel half: a no-JavaScript cancel over HTTP sends no-referrer, cancels, and leaves the token out of the server output', async () => {
+    const ev = await createEvent({ title: 'Board games', startsAt: new Date(Date.now() + 86_400_000).toISOString(), capacity: '2' });
+    if (!ev.ok) throw new Error('create failed');
+    const r = await signup(ev.id, { firstName: 'Bao', lastName: 'Tran', email: 'bao@example.com' });
+    if (!r.ok) throw new Error('signup failed');
+
+    // The confirm step's form, posted as a browser without JavaScript would: every hidden field it renders.
+    const step = await fetch(`${base}/s/${r.token}?step=cancel`);
+    expect(step.status).toBe(200);
+    expect(step.headers.get('referrer-policy')).toBe('no-referrer');
+    const html = await step.text();
+    const unescape = (v: string) =>
+      v.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const body = new FormData();
+    for (const input of html.match(/<input[^>]*type="hidden"[^>]*>/g) ?? []) {
+      const name = input.match(/name="([^"]*)"/)?.[1];
+      if (name) body.set(unescape(name), unescape(input.match(/value="([^"]*)"/)?.[1] ?? ''));
+    }
+    expect(body.get('token')).toBe(r.token);
+
+    const posted = await fetch(`${base}/s/${r.token}?step=cancel`, { method: 'POST', body, redirect: 'manual' });
+    expect(posted.status).toBe(303);
+    expect(posted.headers.get('referrer-policy')).toBe('no-referrer');
+    expect(posted.headers.get('location')).toBe(`/s/${r.token}?cancelled=1`);
+    expect((await getSpot(r.token))?.status).toBe('cancelled');
+
+    const done = await fetch(`${base}/s/${r.token}?cancelled=1`);
+    expect(done.headers.get('referrer-policy')).toBe('no-referrer');
+    expect(await done.text()).toContain('Cancelled just now.');
+
+    await new Promise((res) => setTimeout(res, 500));
+    expect(output).not.toContain(r.token);
   });
 });
