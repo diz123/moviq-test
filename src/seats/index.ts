@@ -171,10 +171,20 @@ export async function cancel(token: string, opts: Options = {}): Promise<CancelR
   const result = await withEventLock(found.eventId, opts, async (tx, ev): Promise<CancelResult> => {
     // Re-read under the lock: a cancel of the same link may have committed while this one waited (T28).
     const [current] = await tx.select({ status: spot.status }).from(spot).where(eq(spot.id, found.id));
+    if (!current) return { ok: false, error: 'not_found' };
     if (current.status === 'cancelled') return { ok: false, error: 'already_cancelled' }; // V10 before V12 (T14)
     if (now >= ev.startsAt) return { ok: false, error: 'started' };
     await tx.update(spot).set({ status: 'cancelled' }).where(eq(spot.id, found.id));
-    if (current.status !== 'confirmed') return { ok: true, status: 'cancelled', promoted: false };
+    switch (current.status) {
+      case 'waitlisted':
+        return { ok: true, status: 'cancelled', promoted: false };
+      case 'confirmed':
+        break;
+      default: {
+        const unknown: never = current.status;
+        throw new Error(`unknown spot status ${String(unknown)}`);
+      }
+    }
     // I5: the freed seat goes to the lowest-seq waitlisted spot, in this transaction.
     const [head] = await tx
       .select({ id: spot.id })
