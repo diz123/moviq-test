@@ -28,6 +28,18 @@ export interface EventPage extends EventSummary {
   waitlist: PublicSpot[];
 }
 
+export interface SpotView {
+  event: EventSummary;
+  firstName: string;
+  status: SpotStatus;
+  position: number | null;
+}
+
+export type SignupResult =
+  | { ok: true; token: string; status: 'confirmed' | 'waitlisted' }
+  | { ok: false; error: 'not_found' | 'started' | 'duplicate_email' }
+  | { ok: false; error: 'invalid'; fields: FieldErrors };
+
 export type CreateResult = { ok: true; id: string } | { ok: false; error: 'invalid'; fields: FieldErrors };
 
 export interface Options {
@@ -61,4 +73,12 @@ export async function getEventPage(id: string, opts: Options = {}): Promise<Even
     attending: [],
     waitlist: [],
   };
+}
+
+export async function signup(_eventId: string, _raw: Record<string, unknown>, _opts: Options = {}): Promise<SignupResult> {
+  throw new Error('not implemented (ticket 002)');
+}
+
+export async function getSpot(_token: string, _opts: Options = {}): Promise<SpotView | null> {
+  throw new Error('not implemented (ticket 002)');
 }
