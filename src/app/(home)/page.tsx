@@ -1,15 +1,79 @@
 import Link from 'next/link';
+import { listUpcoming, type EventSummary } from '../../seats/index.ts';
+import { LocalTime } from '../ui/LocalTime.tsx';
+import { Meter } from '../ui/Meter.tsx';
 
-// shortcut: a bare entry point until the home page lists upcoming events (ticket 004).
+export const dynamic = 'force-dynamic';
+
 export default async function Home() {
+  let events: EventSummary[];
+  try {
+    events = await listUpcoming();
+  } catch {
+    // home-error: the page says what to do; the error itself stays in the server log.
+    return (
+      <main className="wrap">
+        <header className="page-head">
+          <h1>Upcoming events</h1>
+          <Link className="btn btn-secondary" href="/events/new">
+            Create event
+          </Link>
+        </header>
+        <section className="card notice" role="alert" aria-labelledby="er-h">
+          <h2 id="er-h">Couldn’t load events. Refresh to try again.</h2>
+          <a className="btn btn-primary" href="/">
+            Refresh
+          </a>
+        </section>
+      </main>
+    );
+  }
+
+  if (events.length === 0) {
+    return (
+      <main className="wrap">
+        <header className="page-head">
+          <h1>Upcoming events</h1>
+        </header>
+        <section className="empty" aria-labelledby="em-h">
+          <h2 id="em-h">No upcoming events</h2>
+          <p className="muted">Events you create show up here, soonest first.</p>
+          <Link className="btn btn-primary" href="/events/new">
+            Create event
+          </Link>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="wrap">
       <header className="page-head">
-        <h1>Events</h1>
+        <h1>Upcoming events</h1>
+        <Link className="btn btn-primary" href="/events/new">
+          Create event
+        </Link>
       </header>
-      <Link className="btn btn-primary" href="/events/new">
-        Create event
-      </Link>
+      <ul className="events" aria-label="Upcoming events, soonest first">
+        {events.map((ev) => {
+          const full = ev.seatsLeft === 0;
+          return (
+            <li key={ev.id}>
+              <Link className={full ? 'card event-card is-full' : 'card event-card'} href={`/events/${ev.id}`}>
+                <h2>{ev.title}</h2>
+                <p className="when num">
+                  <LocalTime iso={ev.startsAt.toISOString()} />
+                </p>
+                <div className="seats">
+                  <strong>{`${ev.seatsLeft} ${ev.seatsLeft === 1 ? 'seat' : 'seats'} left`}</strong>
+                  <span className="small muted num">{full ? `of ${ev.capacity}, waitlist open` : `of ${ev.capacity}`}</span>
+                </div>
+                <Meter taken={ev.capacity - ev.seatsLeft} capacity={ev.capacity} />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </main>
   );
 }

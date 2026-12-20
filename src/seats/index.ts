@@ -1,5 +1,5 @@
 // The only module the app imports for data. Design: Types & contracts.
-import { and, asc, count, eq, inArray, lt } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, lt, sql } from 'drizzle-orm';
 import { db } from '../db/client.ts';
 import { event, spot } from '../db/schema.ts';
 import { type LockedEvent, QueryFailed, withEventLock } from './lock.ts';
@@ -79,8 +79,17 @@ function publicName(firstName: string, lastName: string): string {
   return `${firstName} ${[...lastName][0]}.`;
 }
 
-export async function listUpcoming(_opts: Options = {}): Promise<EventSummary[]> {
-  throw new Error('not implemented');
+export async function listUpcoming(opts: Options = {}): Promise<EventSummary[]> {
+  const now = opts.now ?? new Date();
+  // One query: each upcoming event with its Confirmed count; started events are hidden (V22, as V12 counts "started").
+  const rows = await db
+    .select({ ev: event, confirmed: sql<number>`count(${spot.id}) filter (where ${spot.status} = 'confirmed')`.mapWith(Number) })
+    .from(event)
+    .leftJoin(spot, eq(spot.eventId, event.id))
+    .where(gt(event.startsAt, now))
+    .groupBy(event.id)
+    .orderBy(asc(event.startsAt), asc(event.id));
+  return rows.map((r) => summary(r.ev, r.confirmed, now));
 }
 
 export async function getEventPage(id: string, opts: Options = {}): Promise<EventPage | null> {
