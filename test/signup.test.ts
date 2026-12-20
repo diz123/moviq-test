@@ -42,7 +42,7 @@ async function countSpots(): Promise<number> {
 }
 
 async function statusText(token: string): Promise<string> {
-  return text(renderToString(await StatusPage({ params: Promise.resolve({ token }) })));
+  return atNow(async () => text(renderToString(await StatusPage({ params: Promise.resolve({ token }) }))));
 }
 
 describe('T4 (V3) every input outside its limit is rejected, nothing stored', () => {

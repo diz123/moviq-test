@@ -258,3 +258,25 @@ Checked the table against both races: only T23 (two different spots) had a barri
 Added T28 (the same link twice, 50 runs: one cancel, one promotion, the other gets
 "already cancelled") and T29 (cancel and signup together, 50 runs: the waitlist head
 gets the seat, the newcomer lands last), both with a barrier on real Postgres.
+
+## 2026-12-20 17:05 — Signup tests: the clock fix missed the page render
+
+**What the AI proposed**
+The fix for the past-date test fixture (review F4 of the signup work) wrapped only
+the two form-action calls in a faked clock. The status-page render in the same
+test file's `statusText` helper was left on the real clock.
+
+**Why it was wrong or not good enough**
+The page also reads the clock. It passed only while the page ignored the start time
+for a waitlisted spot; once the cancel work added the "event started" wording, T6
+rendered "You’re still on the waitlist" instead of "position 3" and failed. The F4
+fix had looked for form-action calls, not for everything in the file that reads
+the clock.
+
+**How it was verified**
+The full suite failed on T6 only; the received text was the started wording. The
+user unlocked the locked test file for a one-line change.
+
+**What we did instead**
+`statusText` renders inside the same `atNow` helper. No assertion changed; 75 of 75
+tests pass. The user relocked the file.
