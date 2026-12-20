@@ -1,11 +1,15 @@
-import { count } from 'drizzle-orm';
-import { db } from '../db/client.ts';
-import { event } from '../db/schema.ts';
+import Link from 'next/link';
 
-export const dynamic = 'force-dynamic';
-
-// Skeleton only: proves app → Drizzle → Postgres. Replaced by the home page in ticket 004.
-export default async function Home() {
-  const [row] = await db.select({ n: count() }).from(event);
-  return <main>Events: {row.n}</main>;
+// shortcut: a bare entry point until the home page lists upcoming events (ticket 004).
+export default function Home() {
+  return (
+    <main className="wrap">
+      <header className="page-head">
+        <h1>Events</h1>
+      </header>
+      <Link className="btn btn-primary" href="/events/new">
+        Create event
+      </Link>
+    </main>
+  );
 }
