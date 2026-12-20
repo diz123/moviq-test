@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import '../../design/tokens.css';
+import './styles/event.css';
+import './styles/screens.css';
 
 export const metadata = { title: 'Seats' };
 

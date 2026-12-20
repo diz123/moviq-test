@@ -1,0 +1,135 @@
+/* Hallmark · shape: app screen · genre: atmospheric · theme: locked system (DESIGN.md) · screen: event page (A mixed with C: details and two-up roster left, sticky box-office panel right) · expression: low · v2.0.0 */
+/* Hallmark · critique: weakest is the page length at 1000 attendees; the sticky panel keeps the count and Sign up in view however long the roster gets */
+/* waive 34: no overflow-x clip on html/body, by project rule; layouts are checked for no sideways scroll at 390px instead */
+/* waive 19: the em dash is the product copy fixed in brief.md (Q1 A) */
+/* waive 63: "← All events" is the back link the brief asks for; the arrow is a separate aria-hidden span */
+/* Seats event page mockups: shared component and layout styles on design/tokens.css variables. No literal colours.
+   Read by other screens: class names are stable, add only. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--color-page); color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-md); line-height: var(--leading-body); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: var(--content-max); margin-inline: auto; padding: var(--space-5) var(--space-4) var(--space-8); }
+@media (min-width: 48rem) { .wrap { padding-inline: var(--space-6); padding-top: var(--space-6); } }
+h1, h2, h3 { text-wrap: balance; font-weight: var(--weight-light); line-height: var(--leading-heading); margin: 0; overflow-wrap: break-word; min-width: 0; }
+h1 { font-size: var(--text-2xl); }
+@media (min-width: 48rem) { h1 { font-size: var(--text-4xl); } }
+h2 { font-size: var(--text-xl); margin-bottom: var(--space-3); }
+p { margin: 0; }
+.muted { color: var(--color-text-muted); }
+.small { font-size: var(--text-sm); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* back link: a text link with a 44px hit area */
+.back { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--target); color: var(--color-text-muted); text-decoration: none; font-size: var(--text-sm); font-weight: var(--weight-medium); border-radius: var(--radius-sm); transition: color var(--dur-micro) var(--ease-out); }
+.back:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); transition: none; }
+@media (hover: hover) and (pointer: fine) { .back:hover { color: var(--color-text); } }
+
+.when { color: var(--color-text-muted); margin-top: var(--space-2); }
+
+/* seats meter, always next to the written count */
+.seats { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
+.seats strong { font-size: var(--text-2xl); font-weight: var(--weight-light); font-variant-numeric: tabular-nums; color: var(--color-text-muted); }
+.meter { height: 6px; border-radius: var(--radius-pill); background: var(--color-well); overflow: hidden; margin-top: var(--space-3); }
+.meter span { display: block; height: 100%; border-radius: inherit; background: var(--gradient-beam); background-size: var(--meter-track, 100%) 100%; }
+
+/* card */
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-5); }
+
+/* form */
+form { display: flex; flex-direction: column; gap: var(--space-4); }
+.field { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.field label { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.input { width: 100%; min-height: var(--target); padding: 0 var(--space-4); border-radius: var(--radius-sm); background: var(--color-well); border: 1px solid var(--color-border-strong); color: var(--color-text); font: var(--weight-regular) var(--text-md) var(--font-sans); transition: border-color var(--dur-micro) var(--ease-out); }
+.input:focus-visible { outline: var(--focus-ring); outline-offset: 2px; border-color: var(--color-text); transition: none; }
+@media (hover: hover) and (pointer: fine) { .input:hover { border-color: var(--color-text-muted); } }
+.input[aria-invalid="true"] { border-color: var(--color-danger-edge); box-shadow: inset 0 0 0 1px var(--color-danger-edge); }
+.input:disabled { background: var(--color-disabled-bg); color: var(--color-disabled-text); border-color: transparent; }
+.hint { font-size: var(--text-sm); color: var(--color-text-muted); }
+.error { font-size: var(--text-sm); color: var(--color-danger); }
+.full-line { font-size: var(--text-sm); color: var(--color-text); }
+
+/* primary button: the one white pill on the screen */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--target); padding: 0 var(--space-5); border-radius: var(--radius-pill); font: var(--weight-medium) var(--text-md)/1 var(--font-sans); border: 1px solid transparent; cursor: pointer; text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.btn:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); transition: none; }
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn-primary { background: var(--color-primary); color: var(--color-on-primary); }
+@media (hover: hover) and (pointer: fine) { .btn-primary:hover:not(:disabled) { background: var(--color-primary-hover); } }
+.btn-secondary { background: transparent; color: var(--color-text); border-color: var(--color-border-strong); }
+.btn-danger { background: transparent; color: var(--color-danger); border-color: var(--color-danger-edge); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover:not(:disabled) { background: var(--color-surface-raised); }
+  .btn-danger:hover:not(:disabled) { background: var(--color-danger-edge); color: var(--color-on-primary); }
+}
+.btn { transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.btn:disabled { background: var(--color-disabled-bg); color: var(--color-disabled-text); border-color: transparent; cursor: not-allowed; }
+/* loading: one look on every screen. The button keeps its own colours (white pill stays white), disabled, aria-busy, spinner + verb */
+.btn-primary[aria-busy="true"]:disabled { background: var(--color-primary); color: var(--color-on-primary); cursor: progress; }
+.btn-danger[aria-busy="true"]:disabled { background: transparent; color: var(--color-danger); border-color: var(--color-danger-edge); cursor: progress; }
+/* a ring in the label colour, beside the verb in progress */
+.spinner { flex: none; width: 1rem; height: 1rem; border-radius: var(--radius-pill); border: 2px solid currentColor; border-right-color: transparent; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+/* badges */
+.badge { font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0 var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: var(--weight-medium); border: 1px solid; background: var(--color-page); white-space: nowrap; }
+.badge-confirmed { color: var(--color-confirmed); border-color: var(--color-confirmed); }
+.badge-waitlist { color: var(--color-waitlist); border-color: var(--color-waitlist); }
+
+/* attendee lists */
+.list { list-style: none; margin: 0; padding: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 3.5rem; padding: var(--space-2) var(--space-5); border-top: 1px solid var(--color-border); transition: background-color var(--dur-micro) var(--ease-out); }
+.row:first-child { border-top: 0; }
+@media (hover: hover) and (pointer: fine) { .row:hover { background: var(--color-surface-raised); } }
+.row .name { font-weight: var(--weight-medium); min-width: 0; overflow-wrap: anywhere; }
+.list-head { font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--space-4); min-height: 3rem; padding: var(--space-2) var(--space-5); font-size: var(--text-sm); color: var(--color-text-muted); background: var(--color-well); }
+
+/* ---- event page layout: A mixed with C ---- */
+/* phone: details, panel, roster. md+: details and roster left, the panel right and sticky. */
+.layout { display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "panel" "roster"; margin-top: var(--space-4); }
+.layout > .top { grid-area: head; }
+.layout > .box { grid-area: panel; }
+.layout > .roster { grid-area: roster; }
+@media (min-width: 48rem) {
+  .layout { grid-template-columns: minmax(0, 1fr) 20rem; grid-template-rows: auto 1fr; grid-template-areas: "head panel" "roster panel"; column-gap: var(--space-6); row-gap: var(--space-7); }
+  .layout > .box { align-self: start; }
+}
+/* sticky only where the whole panel fits beside the roster */
+@media (min-width: 64rem) and (min-height: 50rem) { .layout > .box { position: sticky; top: var(--space-6); } }
+@media (min-width: 64rem) { .layout { grid-template-columns: minmax(0, 1fr) 24rem; column-gap: var(--space-7); } }
+
+/* box office: the seat count and the signup form in one panel */
+.box { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-5); display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 64rem) { .box { padding: var(--space-6); } }
+.box .count { display: flex; flex-direction: column; gap: var(--space-3); padding-bottom: var(--space-5); border-bottom: 1px solid var(--color-border); }
+.box .count:last-child { padding-bottom: 0; border-bottom: 0; }
+.box .count strong { font-size: var(--text-3xl); font-weight: var(--weight-light); color: var(--color-text); font-variant-numeric: tabular-nums; line-height: var(--leading-heading); }
+.box .count.is-full strong { color: var(--color-text-muted); }
+.box .meter { margin-top: 0; }
+.box form h2 { margin-bottom: 0; }
+.fields { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+.submit { display: flex; flex-direction: column; gap: var(--space-3); }
+.submit .btn { width: 100%; }
+.closed { color: var(--color-text); }
+
+/* roster: Attending and Waitlist, each headed by its dark strip with the count */
+.roster { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 64rem) { .roster { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.roster section { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+.roster h2 { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-medium); line-height: var(--leading-body); }
+.roster .list { border: 0; border-radius: 0; }
+.roster .row:first-child { border-top: 1px solid var(--color-border); }
+.row.empty { color: var(--color-text-muted); }
+/* jump link in the Attending head: the waitlist stays one tap away however long the list is */
+.jump { display: inline-flex; align-items: center; min-height: var(--target); color: var(--color-text); text-underline-offset: 0.2em; border-radius: var(--radius-sm); transition: color var(--dur-micro) var(--ease-out); }
+.jump:focus-visible { outline: var(--focus-ring); outline-offset: 2px; transition: none; }
+@media (hover: hover) and (pointer: fine) { .jump:hover { color: var(--color-text-muted); } }
+#waitlist { scroll-margin-top: var(--space-4); }
+@media (min-width: 64rem) { .jump { display: none; } }
+@media (hover: hover) and (pointer: fine) { .row.empty:hover { background: transparent; } }
+
+/* not found */
+.gone { margin-top: var(--space-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active:not(:disabled) { transform: none; }
+  .btn, .input, .row, .back, .jump { transition-property: background-color, color, border-color; }
+  .spinner { animation: none; border-right-color: currentColor; opacity: 0.6; }
+}

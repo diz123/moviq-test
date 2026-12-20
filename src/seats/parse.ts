@@ -1,0 +1,40 @@
+// Raw form input is parsed and checked once, here; the rest of src/seats trusts the types.
+import type { FieldErrors } from './index.ts';
+
+const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A malformed id is "not found", never a Postgres cast error. */
+export function isUuid(s: string): boolean {
+  return uuidRe.test(s);
+}
+
+/** NFC-normalised and trimmed; limits count code points (spec assumption). */
+function text(v: unknown): string {
+  return typeof v === 'string' ? v.normalize('NFC').trim() : '';
+}
+
+function length(s: string): number {
+  return [...s].length;
+}
+
+export function parseEventInput(
+  raw: Record<string, unknown>,
+  now: Date,
+): { ok: true; value: { title: string; startsAt: Date; capacity: number } } | { ok: false; fields: FieldErrors } {
+  const fields: FieldErrors = {};
+
+  const title = text(raw.title);
+  if (length(title) < 1) fields.title = 'Enter a title';
+  else if (length(title) > 100) fields.title = 'Use 100 characters or fewer';
+
+  const startsAt = new Date(text(raw.startsAt));
+  if (Number.isNaN(startsAt.getTime())) fields.startsAt = 'Enter a date and time';
+  else if (startsAt <= now) fields.startsAt = 'Pick a time in the future';
+
+  const cap = text(raw.capacity);
+  const capacity = /^\d+$/.test(cap) ? Number(cap) : NaN;
+  if (!(capacity >= 1 && capacity <= 1000)) fields.capacity = 'Enter a number from 1 to 1000';
+
+  if (Object.keys(fields).length) return { ok: false, fields };
+  return { ok: true, value: { title, startsAt, capacity } };
+}
