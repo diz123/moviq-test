@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: seats
+      POSTGRES_PASSWORD: seats-local-only
+      POSTGRES_DB: seats
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seats -d seats"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgres://seats:seats-local-only@db:5432/seats
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  test:
+    build: .
+    profiles: ["test"]
+    environment:
+      DATABASE_URL: postgres://seats:seats-local-only@db:5432/seats_test
+      ADMIN_DATABASE_URL: postgres://seats:seats-local-only@db:5432/seats
+    command: ["npx", "vitest", "run"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:
