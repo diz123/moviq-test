@@ -12,7 +12,7 @@ export function isUuid(s: string): boolean {
   return uuidRe.test(s);
 }
 
-/** NFC-normalised and trimmed; limits count code points (spec assumption). */
+/** NFC-normalised and trimmed; limits count code points (see the README's assumptions). */
 function text(v: unknown): string {
   return typeof v === 'string' ? v.normalize('NFC').trim() : '';
 }

@@ -2,7 +2,9 @@
 
 Moments where the human rejected, corrected, or significantly changed the AI's output.
 Feeds the "AI usage notes" section of the README. A "protected" test is one I approved;
-a checksum stops the AI from changing it until I unprotect it.
+the AI was not allowed to change it until I unprotected it.
+The spec, the design and the screen mockups named below were planning files kept outside
+this repo.
 
 ## 2026-12-18 22:43 +07 — Brainstorm pick for "Seats" reviewed and changed
 
@@ -42,8 +44,8 @@ per event, waitlisted person cancelling, signup for past events, time zone
 handling) and seed data, with a readable commit history. #3 is kept as a secure
 scope cut: cryptographically random tokens, no emails on the public page.
 Extra feature: none, or #7 only if more than 1 hour remains after core, tests and
-README. #8 and #9 dropped. Questions to Moviq sent now, each with its default
-assumption.
+README. #8 and #9 dropped. Questions to Moviq drafted, each with its default
+assumption; the next entry is why they were not sent.
 
 ## 2026-12-18 — Clarifying email to Moviq rejected
 
@@ -354,7 +356,7 @@ the raw "Failed query" message with the parameters; with the fix it shows only
 **What we did instead**
 Every seat change runs inside one locked transaction that turns a database error into
 an error holding only Postgres's code and constraint name; the duplicate-email check
-reads that code. The rule is written in the module's notes so the next change keeps
+reads that code. The rule is written on `QueryFailed` in `src/seats/lock.ts` so the next change keeps
 it.
 
 ## 2026-12-21 — Home page review: demo data not labelled, time spent reported as wall clock

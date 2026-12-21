@@ -1,5 +1,4 @@
-/* Seats design tokens. Source of truth for colours, type, space, radii, motion.
-   DESIGN.md front matter mirrors these values; when they differ, this file wins. */
+/* Seats design tokens. Source of truth for colours, type, space, radii, motion. */
 :root {
   color-scheme: dark;
 

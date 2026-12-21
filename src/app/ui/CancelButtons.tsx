@@ -16,7 +16,7 @@ export function CancelButtons({ backHref, questionId }: { backHref: string; ques
     else form?.removeAttribute('aria-busy');
   }, [pending]);
 
-  // DESIGN.md, Inline confirm step: focus moves to the question.
+  // Inline confirm step: focus moves to the question, so keyboard and screen-reader users land on it.
   useEffect(() => {
     document.getElementById(questionId)?.focus();
   }, [questionId]);

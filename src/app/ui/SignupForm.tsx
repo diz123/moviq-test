@@ -10,7 +10,7 @@ const FIELDS: { name: Name; id: string; label: string; type?: string; autoComple
   { name: 'email', id: 'em', label: 'Email', type: 'email', autoComplete: 'email' },
 ];
 
-/** The box-office signup form. `nextPosition` is set when the event is full (may be stale: design O3). */
+/** The box-office signup form. `nextPosition` is set when the event is full; it may be stale by the time the form is sent, and the server decides the real position. */
 export function SignupForm({ eventId, nextPosition }: { eventId: string; nextPosition: number | null }) {
   const [state, action, pending] = useActionState<FormState, FormData>(signupAction, null);
   const form = useRef<HTMLFormElement>(null);

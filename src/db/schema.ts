@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { check, integer, pgEnum, pgTable, text, timestamp, unique, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
-// One explicit status field (spec S1): a new state is one enum value, never a new boolean.
+// One explicit status field: a new state is one enum value, never a new boolean.
 export const spotStatus = pgEnum('spot_status', ['confirmed', 'waitlisted', 'cancelled']);
 
 export const event = pgTable(
@@ -11,7 +11,7 @@ export const event = pgTable(
     title: text('title').notNull(),
     startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
     capacity: integer('capacity').notNull(),
-    // Waitlist order: read and incremented under the event row lock (ADR 0002).
+    // Waitlist order: read and incremented under the event row lock.
     nextSeq: integer('next_seq').notNull().default(1),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -35,7 +35,7 @@ export const spot = pgTable(
   },
   (t) => [
     unique('spot_event_seq').on(t.eventId, t.seq),
-    // V20: one active spot per event and email, held by the database even if code is bypassed.
+    // One active spot per event and email, held by the database even if code is bypassed.
     uniqueIndex('spot_active_email')
       .on(t.eventId, t.emailNormalized)
       .where(sql`${t.status} in ('confirmed', 'waitlisted')`),
