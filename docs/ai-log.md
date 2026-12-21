@@ -1,7 +1,8 @@
 # AI log
 
 Moments where the human rejected, corrected, or significantly changed the AI's output.
-Feeds the "AI usage notes" section of the README.
+Feeds the "AI usage notes" section of the README. A "protected" test is one I approved;
+a checksum stops the AI from changing it until I unprotect it.
 
 ## 2026-12-18 22:43 +07 — Brainstorm pick for "Seats" reviewed and changed
 
@@ -11,7 +12,7 @@ person sees it on their status page or in a log, no real email (~20 min)" as the
 one extra feature. #9 "organizer edits capacity" was marked "passes, not picked".
 #3 "no login" was framed as a convenience: a secret manage link for organizers and
 a personal cancel link for attendees. The questions to Moviq were to be sent
-"after /kit-grill, by 2026-12-19". The pick listed no Part 1 answers, no explicit
+after the requirements interview, by 2026-12-19. The pick listed no Part 1 answers, no explicit
 assumptions list, no seed data and no commit-history plan.
 
 **Why it was wrong or not good enough**
@@ -68,7 +69,7 @@ attendee list.
 
 **What the AI proposed**
 After three independent AI "cold readings" of the direction, the AI recommended
-(R9 A) showing attendees' full names on the public event page and flagging it in
+showing attendees' full names on the public event page and flagging it in
 the README as personal data shown on purpose.
 
 **Why it was wrong or not good enough**
@@ -113,30 +114,30 @@ combined validation test instead of per-field boundary tests.
 ## 2026-12-18 — Name display rule and behaviour priority corrected
 
 **What the AI proposed**
-- Q10: a single name field; the public list shows "the first word plus the initial
+- Name display: a single name field; the public list shows "the first word plus the initial
   of the last word" ("Anna Kim" becomes "Anna K.").
-- Q8: create-event as P2, on the grounds that seed data could provide events if
+- Priority: create-event as optional, on the grounds that seed data could provide events if
   time ran out.
 
 **Why it was wrong or not good enough**
-- Q10: the first-word rule assumes given-name-first order. Vietnamese names put the
+- Name display: the first-word rule assumes given-name-first order. Vietnamese names put the
   family name first, so "Nguyễn Văn An" would show as "Nguyễn A." — the family name
   in full and the given name reduced to an initial, the opposite of the intent.
-- Q8: create-event is one of the brief's four required flows; it cannot be the
+- Priority: create-event is one of the brief's four required flows; it cannot be the
   first thing cut.
 
 **How it was verified**
-Q10: a worked example with a real Vietnamese name. Q8: the brief's list of flows.
+Name display: a worked example with a real Vietnamese name. Priority: the brief's list of flows.
 
 **What we did instead**
 Separate first-name and last-name fields; the public list shows first name +
-initial of last name. All four required flows are P1; only the copy button is P2.
+initial of last name. All four required flows come first; only the copy button is optional.
 
 ## 2026-12-19 — A second AI's "concurrency" test was not concurrent
 
 **What the AI proposed**
-A second reviewer from another model family (agy), asked to write the test for
-V11 ("two people sign up at the same moment for the last seat"), proposed: "two
+A second reviewer from another model family, asked to write the test for
+"two people sign up at the same moment for the last seat", proposed: "two
 requests dispatched concurrently via a barrier (`Promise.all`) against the signup
 endpoint", expecting exactly one Confirmed and one Waitlisted.
 
@@ -148,11 +149,11 @@ with no locking at all. It would prove nothing about the race it claims to test.
 **How it was verified**
 Reasoning about where the race actually happens (inside the database
 transactions, not at the HTTP layer); two other readers flagged the same
-ambiguity in V11.
+ambiguity in that requirement.
 
 **What we did instead**
-V11 (signup race) and V21 (two cancels at once) are tests of truly overlapping
-database transactions released together by a barrier. V20 (same email twice) is
+The signup race and the two-cancels-at-once tests run truly overlapping
+database transactions released together by a barrier. The same-email-twice test is
 a database unique-constraint test: a second active insert is rejected, with no
 parallel requests.
 
@@ -180,10 +181,10 @@ well colour (3.2:1).
 The page moved to Moviq's navy `#0b1a2e`, cards to `#16213e`, hover rows to
 `#212d50`; control borders lightened to `#6a77a0`.
 
-## 2026-12-20 13:40 — Signup tests: the case table was too weak in four places
+## 2026-12-20 13:40 — Signup tests: the planned test cases were too weak in four places
 
 **What the AI proposed**
-A case table for signup, the waitlist and the status page. Validation rejected empty
+A list of test cases for signup, the waitlist and the status page. Validation rejected empty
 and too-long names, but not names of only spaces, and not capacity -1. Duplicate
 emails were tested one after another, enforced by a check in the app with the
 database index as a backstop. The two-signup race checked the statuses but not the
@@ -201,31 +202,31 @@ config", and the log check must cover the request log, "since the token is in th
 URL path". A config check proves the setting exists, not that a response carries it.
 
 **How it was verified**
-New locked tests: T4 with the extra inputs; T7b, two concurrent signups with the same
-email held at a barrier, 20 runs, exactly 1 row; T7c, signing up again after a
-cancel; T15 asserting 2 rows in each of 50 runs; T20, which builds the app, starts
+New protected tests: the validation test with the extra inputs; two concurrent signups with
+the same email held at a barrier, 20 runs, exactly 1 row; signing up again after a
+cancel; the last-seat race asserting 2 rows in each of 50 runs; an HTTP test that builds the app, starts
 the real server, fetches `/s/<token>` over HTTP, checks the header on a 200 and a
 404, and checks that none of the server's output holds the token.
 
 **What we did instead**
 Signup inserts and lets the partial unique index refuse a second active spot; the
-app-level check was removed (recorded in the design as an approved Deviation). The
+app-level check was removed (an approved change to the design). The
 start script reads `PORT` so the test can run the real server beside the app.
 
 ## 2026-12-20 14:30 — Signup tests: a start date that only moved the failure
 
 **What the AI proposed**
-Three locked tests failed because their event started on 2026-12-19, already past by
-the real clock that the signup form action uses. The AI asked to unlock the file and
+Three protected tests failed because their event started on 2026-12-19, already past by
+the real clock that the signup form action uses. The AI asked to unprotect the file and
 change the start to 2027-12-19.
 
 **Why it was wrong or not good enough**
-Two reviewers and both verifiers in round 1: it only moves the failure to December
-2027, and it is a second way of handling time in the same ticket (`pages.test.ts`
+Two AI reviewers, confirmed by two AI checkers: it only moves the failure to December
+2027, and it is a second way of handling time in the same piece of work (`pages.test.ts`
 fakes the clock). The user approved the fix with a constraint: "only replace the
 hard-coded 2027 date with a faked clock around the form-action calls, matching
 pages.test.ts. Do not change, remove or loosen any assertion", and asked to see the
-diff before relocking.
+diff before protecting the file again.
 
 **How it was verified**
 The diff of `test/signup.test.ts` shows only the import, the start date back to
@@ -235,11 +236,11 @@ The diff of `test/signup.test.ts` shows only the import, the start date back to
 **What we did instead**
 The form-action calls run on a faked clock at the tests' fixed `now`.
 
-## 2026-12-20 16:10 — Cancel tests: two races missing from the case table
+## 2026-12-20 16:10 — Cancel tests: two races missing from the planned test cases
 
 **What the AI proposed**
-A case table for cancel and promotion with one concurrency case: two different
-confirmed attendees cancelling at once (spec T23).
+A list of test cases for cancel and promotion with one concurrency case: two different
+confirmed attendees cancelling at once.
 
 **Why it was wrong or not good enough**
 The user asked to confirm the table covered "Same cancel link submitted twice
@@ -252,58 +253,57 @@ real user causes most easily, and either could promote two people or give the se
 to the newcomer.
 
 **How it was verified**
-Checked the table against both races: only T23 (two different spots) had a barrier.
+Checked the cases against both races: only the two-different-spots case had a barrier.
 
 **What we did instead**
-Added T28 (the same link twice, 50 runs: one cancel, one promotion, the other gets
-"already cancelled") and T29 (cancel and signup together, 50 runs: the waitlist head
+Added a test of the same link twice (50 runs: one cancel, one promotion, the other gets
+"already cancelled") and one of cancel and signup together (50 runs: the waitlist head
 gets the seat, the newcomer lands last), both with a barrier on real Postgres.
 
 ## 2026-12-20 17:05 — Signup tests: the clock fix missed the page render
 
 **What the AI proposed**
-The fix for the past-date test fixture (review F4 of the signup work) wrapped only
+The fix for the past-date test fixture (a finding of the signup review) wrapped only
 the two form-action calls in a faked clock. The status-page render in the same
 test file's `statusText` helper was left on the real clock.
 
 **Why it was wrong or not good enough**
 The page also reads the clock. It passed only while the page ignored the start time
-for a waitlisted spot; once the cancel work added the "event started" wording, T6
-rendered "You’re still on the waitlist" instead of "position 3" and failed. The F4
+for a waitlisted spot; once the cancel work added the "event started" wording, the waitlist-position test
+rendered "You’re still on the waitlist" instead of "position 3" and failed. That
 fix had looked for form-action calls, not for everything in the file that reads
 the clock.
 
 **How it was verified**
-The full suite failed on T6 only; the received text was the started wording. The
-user unlocked the locked test file for a one-line change.
+The full suite failed on that one test only; the received text was the started wording. The
+user unprotected the test file for a one-line change.
 
 **What we did instead**
 `statusText` renders inside the same `atNow` helper. No assertion changed; 75 of 75
-tests pass. The user relocked the file.
+tests pass. The user protected the file again.
 
-## 2026-12-20 18:20 — Cancel tests: T9 too weak, spec wording out of date
+## 2026-12-20 18:20 — Cancel tests: the sign-up-again test too weak, spec wording out of date
 
 **What the AI proposed**
-T9 (sign up again after cancelling a waitlisted spot) asserted only that the new spot
-is waitlisted at position 2 with a sequence above B's. The spec's V10, T13 and T14
+The test for signing up again after cancelling a waitlisted spot asserted only that the new spot
+is waitlisted at position 2 with a sequence above B's. Three places in the spec
 still said the page shows "Already cancelled".
 
 **Why it was wrong or not good enough**
-Review round 1: both T9 assertions already held for Anna's first, cancelled spot, so
-code that reused that row would pass and T9 would not prove "at the back of the line"
-(V7). The page shows the approved mockup text, not "Already cancelled". The user:
-"The spec and the tests must match", asked to be told first if any locked test
-asserted "Already cancelled", and allowed T9 only "the two assertions; don't change
+The first review round: both of its assertions already held for Anna's first, cancelled spot, so
+code that reused that row would pass and the test would not prove "at the back of the line". The page shows the approved mockup text, not "Already cancelled". The user:
+"The spec and the tests must match", asked to be told first if any protected test
+asserted "Already cancelled", and allowed that test only "the two assertions; don't change
 existing ones".
 
 **How it was verified**
-Two verifiers confirmed both findings. A search of the tests found no assertion of
-"Already cancelled". The T9 diff adds five lines and changes none.
+Two AI checkers confirmed both findings. A search of the tests found no assertion of
+"Already cancelled". The diff adds five lines to that test and changes none.
 
 **What we did instead**
-T9 also checks Anna's two rows (`cancelled`, `waitlisted`) and that her new sequence
-is above her first. The spec's V10, T13 and T14 now quote "Your spot is cancelled"
-with "This spot was cancelled earlier.". The user relocked the test.
+The test also checks Anna's two rows (`cancelled`, `waitlisted`) and that her new sequence
+is above her first. Those three places in the spec now quote "Your spot is cancelled"
+with "This spot was cancelled earlier.". The user protected the test again.
 
 ## 2026-12-20 19:00 — Seed data: a real brand name, and no guard against production
 
@@ -325,7 +325,7 @@ seed from running outside the demo.
 **What we did instead**
 The venue is invented ("Quán Hiên Nhà"; names keep their Vietnamese diacritics). The
 seed runs only when `SEED_DEMO` is exactly "1", which only the app service in
-`compose.yaml` sets; a test (S5) checks other values write nothing. The README will
+`compose.yaml` sets; a test checks other values write nothing. The README will
 say the demo link is public on purpose.
 
 ## 2026-12-20 15:20 — Signup: names and emails written to the server log (added late)
@@ -339,7 +339,7 @@ unchanged ("any other DB error → thrown", in the design's failure path). It
 shipped with tests that never looked at what an error carries.
 
 **Why it was wrong or not good enough**
-Review round 1 of the signup work: a database error during signup writes the
+The first review of the signup work: a database error during signup writes the
 attendee's name and email into the server log. Drizzle puts the query's parameters in
 its error message, and Next.js logs any error a server action throws. The spec says
 personal data is never logged. The user approved the fix with one requirement: "the
@@ -372,7 +372,7 @@ the README must give the real active time, and say that any time over 3 hours we
 review and testing beyond the brief, without rounding it down.
 
 **How it was verified**
-A new locked test checks the seeded event is labelled on its card and its event page,
+A new protected test checks the seeded event is labelled on its card and its event page,
 and that an organizer's event with the same title is not. Screens were captured at
 desktop and phone widths on a fresh database.
 
@@ -395,7 +395,7 @@ v4 UUID when it is not.
 **How it was verified**
 Python's `uuid` module reads the new id as version 7, with a timestamp of
 2026-12-20 11:28 UTC. The full test suite passed (93 of 93); the tests import the
-constant, so no locked test changed. A fresh `docker compose up` seeded the event
+constant, so no protected test changed. A fresh `docker compose up` seeded the event
 under the new id, showed "Demo data" on its card and event page, and the README
 demo link still cancelled the demo attendee and promoted the first waitlisted
 person.

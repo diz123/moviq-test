@@ -29,7 +29,7 @@ docker compose up --build
 docker compose run --rm test
 ```
 
-The suite builds the app once to test the real server over HTTP, so it takes about a minute.
+The suite builds the app once to test the real server over HTTP, so it takes about 2 minutes.
 
 Stack: Next.js (App Router, server actions), PostgreSQL 18, Drizzle ORM, Vitest. One image runs both the app and the tests.
 
@@ -57,7 +57,7 @@ Stack: Next.js (App Router, server actions), PostgreSQL 18, Drizzle ORM, Vitest.
 
 ## Tests, and why these
 
-90 tests, chosen where a bug would hurt most:
+100 tests, chosen where a bug would hurt most:
 
 - **Races on real Postgres**, with both transactions held at a barrier and released together, so they truly overlap: two signups for the last seat, two cancels at once, the same cancel link submitted twice, and a cancel at the same moment as a new signup (50 runs each); two signups with the same email (20 runs). Without the barrier, overlap would be luck and the tests would pass even with the lock removed.
 - **Promotion:** the right person is promoted, and a failure in the middle of a cancel changes nothing.
@@ -67,26 +67,25 @@ Stack: Next.js (App Router, server actions), PostgreSQL 18, Drizzle ORM, Vitest.
 
 ## Not done, and next steps
 
-- **Copy link button** on the status page (the link is shown and can be selected by hand).
+- **No extra feature added.** The copy link button on the status page was cut for time; the link is shown and can be selected by hand.
 - **Rate limiting and spam protection** are the next step: nothing stops one client from creating many events or signups.
 - **No paging:** the event page loads every attendee and waitlisted person, and the home page lists every upcoming event; fine at demo size, not for a large waitlist or many events.
 - **No email**: no confirmation, no notice on promotion, no link recovery.
 - **Organizers cannot edit or delete events.**
 - **Known edge case:** without JavaScript, a double-click on "Yes, cancel" cancels once (the data is right) but ends on "This spot was cancelled earlier." instead of "Cancelled just now.".
 - **Known edge case:** whether a cancel or signup is too late is decided when the request arrives, so one that arrives a moment before the start but waits for the lock can still go through.
-- **Skipped check:** the code-health check (complexity per function with `lizard`) was due during the build but `lizard` was not installed, so it did not run.
 
 ## Time spent
 
-- **Active build time (Part 2): about 1 hour**, by my own count.
-- The commits on 2026-12-20 run from 11:33 to 23:31. That span includes breaks and waits for review agents and my approvals; any time over 3h went to review and testing beyond the brief.
-- Reading the brief, planning and design (2026-12-18 and 19) are not in these numbers.
+- **My hands-on time for Part 2: about 2 hours**: reading the AI's output, deciding, approving and checking the screens.
+- The commits run from 2026-12-20 11:33 to 2026-12-21 14:58. That is wall-clock time, not my working time: AI agents ran the implementation, tests and review rounds on their own between my check-ins.
+- Planning on 2026-12-18 and 19 is not counted.
 
 ## AI usage notes
 
-I built this with Claude Code as the main tool and a second model as an extra reviewer. Every change went through tests written before the code, which I approved and locked so the AI could not edit them, and a review by fresh AI reviewers. The full log is in [`docs/ai-log.md`](docs/ai-log.md). Three moments where I rejected or changed its output:
+I built this with Claude Code as the main tool and a second model as an extra reviewer. Every change went through tests written before the code, which I approved and then protected with a checksum, so the AI could not change them without me, and a review by fresh AI reviewers. The full log is in [`docs/ai-log.md`](docs/ai-log.md). Three moments where I rejected or changed its output:
 
-1. **A test date that only moved the failure.** Three locked tests failed because their event date had passed by the real clock. The AI asked to change the date to a year later. That only postpones the failure, and the same file already faked the clock elsewhere. I allowed one change: run the two form actions on a faked clock, with no assertion changed or loosened, and I read the diff before locking the file again.
+1. **A test date that only moved the failure.** Three protected tests failed because their event date had passed by the real clock. The AI asked to change the date to a year later. That only postpones the failure, and the same file already faked the clock elsewhere. I allowed one change: run the two form actions on a faked clock, with no assertion changed or loosened, and I read the diff before protecting the file again.
 2. **One active spot per email, enforced by the database.** The AI's plan checked for a duplicate email in the code, with the database index as a backstop, and tested it one request after another. I required two concurrent signups with the same email to leave exactly one row, enforced by a partial unique index, on real Postgres. The code now inserts and lets the index refuse the second one.
 3. **Names and emails in the server log.** A review found that a database error during signup would print the attendee's name and email into the server log, because the ORM puts the query's values in its error message. I required a test that forces that error, captures all output, and asserts neither the name nor the email appears. It failed without the fix and passes with it.
 
@@ -96,3 +95,7 @@ What I did not trust and checked myself:
 - Every screen, captured in a real browser at desktop and phone widths and compared with the approved mockups.
 - The `no-referrer` header and the absence of tokens in logs, checked on the real running server, not only in the config.
 - How Next.js answers a form posted without JavaScript (status 303), checked against the running app before a test relied on it.
+
+## Part 1 answers
+
+My answers to the written questions are in [`docs/part1-answers.md`](docs/part1-answers.md).

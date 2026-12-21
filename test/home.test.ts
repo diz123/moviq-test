@@ -1,4 +1,4 @@
-// Ticket 004 (lane L, locked): the home page. Spec 001 T24 (V22); case table T24b–T24d.
+// The home page lists upcoming events soonest first and hides events that have started.
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import Home from '../src/app/(home)/page.tsx';
