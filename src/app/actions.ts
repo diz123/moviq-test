@@ -3,7 +3,7 @@
 import { notFound, redirect } from 'next/navigation';
 import { cancel, createEvent, PAST_START, signup, type FieldErrors } from '../seats/index.ts';
 
-// Exported: the client create page types its useActionState with it (design Deviation, ticket 001).
+// Exported: the client create page types its useActionState with it.
 export type FormState = { fields?: FieldErrors; error?: string; values?: Record<string, string> } | null;
 
 function values(form: FormData): Record<string, string> {

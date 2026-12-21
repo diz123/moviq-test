@@ -130,7 +130,7 @@ export async function signup(eventId: string, raw: Record<string, unknown>, opts
       const status = n < ev.capacity ? 'confirmed' : 'waitlisted';
       await tx.update(event).set({ nextSeq: ev.nextSeq + 1 }).where(eq(event.id, eventId));
       const { token, hash } = newToken();
-      // The duplicate rule is the database's: a second active spot for this email fails here (design Deviation, ticket 002).
+      // The duplicate rule is the database's: a second active spot for this email fails here, on a unique index.
       await tx.insert(spot).values({
         eventId,
         firstName,

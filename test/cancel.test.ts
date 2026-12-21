@@ -1,4 +1,4 @@
-// Ticket 003 (lane L, locked): cancel with automatic promotion. Spec 001 T8–T14, T16, T17, T23; T26–T29 (case table).
+// Cancel with automatic promotion: the first waitlisted person gets the seat, races are safe, a failure changes nothing.
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { cancelAction } from '../src/app/actions.ts';
