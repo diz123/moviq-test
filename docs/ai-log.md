@@ -380,3 +380,25 @@ desktop and phone widths on a fresh database.
 The seed creates its event with a fixed id, and the pages label that id only, so the
 label cannot be copied by giving another event the same title. The time section uses
 the user's number.
+
+## 2026-12-21 — Demo event id: a made-up pattern instead of a real UUIDv7
+
+**What the AI proposed**
+A fixed id for the seeded demo event, `de300000-0000-4000-8000-000000000001`: a
+hand-made value shaped like a version-4 UUID, chosen to be easy to spot.
+
+**Why it was wrong or not good enough**
+The user: "de300000-0000-4000-8000-000000000001 id look not good i think should chang
+to uuidv7". The id looks fake next to the app's other ids, and claims to be a random
+v4 UUID when it is not.
+
+**How it was verified**
+Python's `uuid` module reads the new id as version 7, with a timestamp of
+2026-12-20 11:28 UTC. The full test suite passed (93 of 93); the tests import the
+constant, so no locked test changed. A fresh `docker compose up` seeded the event
+under the new id, showed "Demo data" on its card and event page, and the README
+demo link still cancelled the demo attendee and promoted the first waitlisted
+person.
+
+**What we did instead**
+`DEMO_EVENT_ID` is a fixed, valid UUIDv7: `01a29335-6600-7ca8-9d1b-edbd07b8a591`.
