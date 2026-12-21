@@ -29,7 +29,7 @@ docker compose up --build
 docker compose run --rm test
 ```
 
-The suite builds the app once to test the real server over HTTP, so it takes about a minute.
+The suite builds the app once to test the real server over HTTP, so it takes about 2 minutes.
 
 Stack: Next.js (App Router, server actions), PostgreSQL 18, Drizzle ORM, Vitest. One image runs both the app and the tests.
 
@@ -57,7 +57,7 @@ Stack: Next.js (App Router, server actions), PostgreSQL 18, Drizzle ORM, Vitest.
 
 ## Tests, and why these
 
-90 tests, chosen where a bug would hurt most:
+93 tests, chosen where a bug would hurt most:
 
 - **Races on real Postgres**, with both transactions held at a barrier and released together, so they truly overlap: two signups for the last seat, two cancels at once, the same cancel link submitted twice, and a cancel at the same moment as a new signup (50 runs each); two signups with the same email (20 runs). Without the barrier, overlap would be luck and the tests would pass even with the lock removed.
 - **Promotion:** the right person is promoted, and a failure in the middle of a cancel changes nothing.
@@ -68,6 +68,7 @@ Stack: Next.js (App Router, server actions), PostgreSQL 18, Drizzle ORM, Vitest.
 ## Not done, and next steps
 
 - **Copy link button** on the status page (the link is shown and can be selected by hand).
+- **No extra feature added.** The optional extra was skipped; the copy link button above was cut for time.
 - **Rate limiting and spam protection** are the next step: nothing stops one client from creating many events or signups.
 - **No paging:** the event page loads every attendee and waitlisted person, and the home page lists every upcoming event; fine at demo size, not for a large waitlist or many events.
 - **No email**: no confirmation, no notice on promotion, no link recovery.
@@ -78,8 +79,8 @@ Stack: Next.js (App Router, server actions), PostgreSQL 18, Drizzle ORM, Vitest.
 
 ## Time spent
 
-- **Active build time (Part 2): about 1 hour**, by my own count.
-- The commits on 2026-12-20 run from 11:33 to 23:31. That span includes breaks and waits for review agents and my approvals; any time over 3h went to review and testing beyond the brief.
+- **Active build time (Part 2): about 1.5 hours**, by my own count.
+- The commits on 2026-12-20 run from 11:33 to 23:31. That span includes breaks and waits for review agents and my approvals; it is not active work.
 - Reading the brief, planning and design (2026-12-18 and 19) are not in these numbers.
 
 ## AI usage notes
@@ -96,3 +97,7 @@ What I did not trust and checked myself:
 - Every screen, captured in a real browser at desktop and phone widths and compared with the approved mockups.
 - The `no-referrer` header and the absence of tokens in logs, checked on the real running server, not only in the config.
 - How Next.js answers a form posted without JavaScript (status 303), checked against the running app before a test relied on it.
+
+## Part 1 answers
+
+My answers to the written questions are in [`docs/part1-answers.md`](docs/part1-answers.md).
