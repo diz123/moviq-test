@@ -20,7 +20,7 @@ async function at(fn: () => Promise<React.ReactElement>): Promise<string> {
 }
 
 describe('demo data is labelled on screen', () => {
-  it('S6: the seeded event has DEMO_EVENT_ID; its home card and event page say "Demo data"', async () => {
+  it('the seeded event has DEMO_EVENT_ID; its home card and event page say "Demo data"', async () => {
     await seed({ now });
     const { rows } = await pool.query<{ id: string }>('select id from event');
     expect(rows.map((r) => r.id)).toEqual([DEMO_EVENT_ID]);
@@ -28,7 +28,7 @@ describe('demo data is labelled on screen', () => {
     expect(await at(() => EventPageRoute({ params: Promise.resolve({ id: DEMO_EVENT_ID }) }))).toContain('Demo data');
   });
 
-  it('S6b: an organizer event with the same title is not labelled', async () => {
+  it('an organizer event with the same title is not labelled', async () => {
     const r = await createEvent({ title: 'Team lunch at Quán Hiên Nhà', startsAt: '2026-12-25T03:00:00.000Z', capacity: '3' }, { now });
     if (!r.ok) throw new Error('create failed');
     expect(r.id).not.toBe(DEMO_EVENT_ID);

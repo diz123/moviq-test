@@ -22,7 +22,7 @@ afterAll(() => {
   server?.kill('SIGTERM');
 });
 
-describe('T20 (V15) status page over HTTP', () => {
+describe('status page over HTTP', () => {
   it('sends Referrer-Policy: no-referrer, and no line of the server output contains the token', async () => {
     const ev = await createEvent({ title: 'Team lunch', startsAt: new Date(Date.now() + 86_400_000).toISOString(), capacity: '2' });
     if (!ev.ok) throw new Error('create failed');

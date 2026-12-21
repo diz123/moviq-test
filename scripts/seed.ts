@@ -5,7 +5,7 @@ import { event, spot } from '../src/db/schema.ts';
 import { DEMO_EVENT_ID } from '../src/seats/index.ts';
 import { hashToken, newToken } from '../src/seats/token.ts';
 
-/** Public on purpose: the README's demo cancel link. Only its hash is stored, like any other token (I3). */
+/** Public on purpose: the README's demo cancel link. Only its hash is stored, like any other token. */
 export const DEMO_TOKEN = 'demo-only-cancel-link-not-a-secret-00000000';
 
 const HOUR = 3_600_000;

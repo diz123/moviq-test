@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 
-/** The cancel link's secret: 32 random bytes. Only its hash is stored (I3). */
+/** The cancel link's secret: 32 random bytes. Only its hash is stored. */
 export function newToken(): { token: string; hash: string } {
   const token = randomBytes(32).toString('base64url');
   return { token, hash: hashToken(token) };

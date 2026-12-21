@@ -27,7 +27,7 @@ export function formatLocal(iso: string): string {
   return formatInZone(new Date(iso), Intl.DateTimeFormat().resolvedOptions().timeZone);
 }
 
-/** Formats on the client only: the server does not know the viewer's zone (spec assumption). */
+/** Formats on the client only: the server does not know the viewer's zone. */
 export function LocalTime({ iso, className }: { iso: string; className?: string }) {
   const [text, setText] = useState('');
   useEffect(() => {

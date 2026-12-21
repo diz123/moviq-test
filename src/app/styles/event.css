@@ -1,9 +1,7 @@
-/* Hallmark · shape: app screen · genre: atmospheric · theme: locked system (DESIGN.md) · screen: event page (A mixed with C: details and two-up roster left, sticky box-office panel right) · expression: low · v2.0.0 */
-/* Hallmark · critique: weakest is the page length at 1000 attendees; the sticky panel keeps the count and Sign up in view however long the roster gets */
-/* waive 34: no overflow-x clip on html/body, by project rule; layouts are checked for no sideways scroll at 390px instead */
-/* waive 19: the em dash is the product copy fixed in brief.md (Q1 A) */
-/* waive 63: "← All events" is the back link the brief asks for; the arrow is a separate aria-hidden span */
-/* Seats event page mockups: shared component and layout styles on design/tokens.css variables. No literal colours.
+/* Event page: details and the two-column roster on the left, a sticky signup panel on the right that keeps the count and Sign up in view on a long roster. */
+/* No overflow-x clip on html/body: layouts are checked for no sideways scroll at 390px instead. */
+/* The em dash in the copy is intended; in "← All events" the arrow is a separate aria-hidden span. */
+/* Seats event page: shared component and layout styles on design/tokens.css variables. No literal colours.
    Read by other screens: class names are stable, add only. */
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--color-page); color: var(--color-text); font-family: var(--font-sans); font-size: var(--text-md); line-height: var(--leading-body); -webkit-font-smoothing: antialiased; }

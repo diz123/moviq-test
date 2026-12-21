@@ -17,7 +17,7 @@ function offsetOn(date: Date): string {
 }
 
 /**
- * The visible local input plus the hidden UTC `startsAt` the server reads (design decision O1).
+ * The visible local input plus the hidden UTC `startsAt` the server reads.
  * Both the UTC value and the zone hint are worked out only in the browser: a server render
  * (after a failed submit) would read the local time in the server's zone.
  */

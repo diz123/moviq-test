@@ -32,7 +32,7 @@ async function logged(fn: () => Promise<unknown>): Promise<string> {
   return lines.join('\n');
 }
 
-describe('B: F2 — no personal data in errors', () => {
+describe('no personal data in errors', () => {
   it('a non-email database error during signup leaves the name and email out of every log line', async () => {
     const ev = await createEvent({ title: 'Team lunch', startsAt: '2026-12-19T05:00:00.000Z', capacity: '3' }, { now });
     if (!ev.ok) throw new Error('create failed');

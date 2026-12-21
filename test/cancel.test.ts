@@ -77,8 +77,8 @@ function cancelForm(token: string): FormData {
   return form;
 }
 
-describe('V7: signing up again after a cancel', () => {
-  it('T8: capacity 2, B Confirmed; Anna cancels and signs up again → Confirmed, a new row with a higher seq', async () => {
+describe('signing up again after a cancel', () => {
+  it('capacity 2, B Confirmed; Anna cancels and signs up again → Confirmed, a new row with a higher seq', async () => {
     const id = await newEvent(2);
     await join(id, 'B');
     const first = await join(id, 'Anna', 'anna@example.com');
@@ -92,7 +92,7 @@ describe('V7: signing up again after a cancel', () => {
     expect(await seqOf(again)).toBeGreaterThan(await seqOf(first));
   });
 
-  it('T9: capacity 1, A Confirmed, B Waitlisted; Anna (Waitlisted) cancels and signs up again → position 2, seq above B', async () => {
+  it('capacity 1, A Confirmed, B Waitlisted; Anna (Waitlisted) cancels and signs up again → position 2, seq above B', async () => {
     const id = await newEvent(1);
     await join(id, 'A');
     const b = await join(id, 'B');
@@ -109,8 +109,8 @@ describe('V7: signing up again after a cancel', () => {
   });
 });
 
-describe('V8, I5: a Confirmed cancel promotes the waitlist head in the same transaction', () => {
-  it('T10: capacity 1, A Confirmed, B and C Waitlisted; A cancels → B Confirmed, C position 1, seats left 0', async () => {
+describe('a Confirmed cancel promotes the waitlist head in the same transaction', () => {
+  it('capacity 1, A Confirmed, B and C Waitlisted; A cancels → B Confirmed, C position 1, seats left 0', async () => {
     const id = await newEvent(1);
     const a = await join(id, 'A');
     const b = await join(id, 'B');
@@ -121,7 +121,7 @@ describe('V8, I5: a Confirmed cancel promotes the waitlist head in the same tran
     expect(await statusOf(c)).toMatchObject({ status: 'waitlisted', position: 1 });
   });
 
-  it('T10b: capacity 2, A and B Confirmed, no waitlist; A cancels → promoted false, seats left 1', async () => {
+  it('capacity 2, A and B Confirmed, no waitlist; A cancels → promoted false, seats left 1', async () => {
     const id = await newEvent(2);
     const a = await join(id, 'A');
     const b = await join(id, 'B');
@@ -129,7 +129,7 @@ describe('V8, I5: a Confirmed cancel promotes the waitlist head in the same tran
     expect(await statusOf(b)).toMatchObject({ status: 'confirmed', seatsLeft: 1 });
   });
 
-  it('T11: a failure after the cancel and before commit changes nothing', async () => {
+  it('a failure after the cancel and before commit changes nothing', async () => {
     const id = await newEvent(1);
     const a = await join(id, 'A');
     const b = await join(id, 'B');
@@ -147,8 +147,8 @@ describe('V8, I5: a Confirmed cancel promotes the waitlist head in the same tran
   });
 });
 
-describe('V9: a Waitlisted cancel promotes no one', () => {
-  it('T12: A Confirmed, B C D Waitlisted; C cancels → B position 1, D position 2, A still Confirmed', async () => {
+describe('a Waitlisted cancel promotes no one', () => {
+  it('A Confirmed, B C D Waitlisted; C cancels → B position 1, D position 2, A still Confirmed', async () => {
     const id = await newEvent(1);
     const a = await join(id, 'A');
     const b = await join(id, 'B');
@@ -162,7 +162,7 @@ describe('V9: a Waitlisted cancel promotes no one', () => {
   });
 });
 
-describe('V10: a cancelled spot stays cancelled', () => {
+describe('a cancelled spot stays cancelled', () => {
   async function cancelledSpot(): Promise<string> {
     const id = await newEvent(2);
     const a = await join(id, 'A');
@@ -171,8 +171,8 @@ describe('V10: a cancelled spot stays cancelled', () => {
   }
 
   it.each([
-    ['T13', 'event tomorrow', now],
-    ['T14', '1 h after start', new Date(start.getTime() + 3_600_000)],
+    ['before the start', 'event tomorrow', now],
+    ['after the start', '1 h after start', new Date(start.getTime() + 3_600_000)],
   ])('%s (%s): page says cancelled earlier, cancel → already_cancelled, the action redirects, DB unchanged', async (_t, _when, clock) => {
     const token = await cancelledSpot();
     const before = await snapshot();
@@ -187,8 +187,8 @@ describe('V10: a cancelled spot stays cancelled', () => {
   });
 });
 
-describe('V12: at or after the start nothing can sign up or cancel', () => {
-  it('T16: 1 min after start — signup and both cancels refused, DB unchanged, pages say so', async () => {
+describe('at or after the start nothing can sign up or cancel', () => {
+  it('1 min after start — signup and both cancels refused, DB unchanged, pages say so', async () => {
     const id = await newEvent(1);
     const a = await join(id, 'A');
     const b = await join(id, 'B');
@@ -211,7 +211,7 @@ describe('V12: at or after the start nothing can sign up or cancel', () => {
     expect(pb).not.toContain('Cancel my spot');
   });
 
-  it('T17: exactly at start both are refused; 1 ms before, cancel works', async () => {
+  it('exactly at start both are refused; 1 ms before, cancel works', async () => {
     const id = await newEvent(1);
     const a = await join(id, 'A');
     const before = await snapshot();
@@ -225,8 +225,8 @@ describe('V12: at or after the start nothing can sign up or cancel', () => {
   });
 });
 
-describe('cancel through the page (T26) and unknown links (T27)', () => {
-  it('T26: Cancel my spot → confirm step → Yes, cancel → "Cancelled just now."', async () => {
+describe('cancel through the page and unknown links', () => {
+  it('Cancel my spot → confirm step → Yes, cancel → "Cancelled just now."', async () => {
     const id = await newEvent(2);
     const token = await join(id, 'A');
     const confirmed = await page(token, now);
@@ -248,7 +248,7 @@ describe('cancel through the page (T26) and unknown links (T27)', () => {
     expect((await statusOf(token)).status).toBe('cancelled');
   });
 
-  it('T27: unknown tokens → not_found, the action shows not found, DB unchanged', async () => {
+  it('unknown tokens → not_found, the action shows not found, DB unchanged', async () => {
     const id = await newEvent(1);
     const token = await join(id, 'A');
     const before = await snapshot();
@@ -262,7 +262,7 @@ describe('cancel through the page (T26) and unknown links (T27)', () => {
 });
 
 describe('races on real Postgres, released together by a barrier, 50 runs each', () => {
-  it('T23 (V21): A1 and A2 cancel at once → B and C each Confirmed once, waitlist empty', async () => {
+  it('A1 and A2 cancel at once → B and C each Confirmed once, waitlist empty', async () => {
     for (let run = 0; run < 50; run++) {
       await pool.query('truncate spot, event');
       const id = await newEvent(2);
@@ -286,7 +286,7 @@ describe('races on real Postgres, released together by a barrier, 50 runs each',
     }
   });
 
-  it('T28: the same cancel link twice at once → one cancel and one promotion, the other already_cancelled', async () => {
+  it('the same cancel link twice at once → one cancel and one promotion, the other already_cancelled', async () => {
     for (let run = 0; run < 50; run++) {
       await pool.query('truncate spot, event');
       const id = await newEvent(1);
@@ -306,7 +306,7 @@ describe('races on real Postgres, released together by a barrier, 50 runs each',
     }
   });
 
-  it('T29: A cancels while D signs up → B gets the seat, C position 1, D at the back (position 2)', async () => {
+  it('A cancels while D signs up → B gets the seat, C position 1, D at the back (position 2)', async () => {
     for (let run = 0; run < 50; run++) {
       await pool.query('truncate spot, event');
       const id = await newEvent(1);
