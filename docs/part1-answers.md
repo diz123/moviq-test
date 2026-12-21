@@ -9,8 +9,7 @@ At PlatformA Solution, my CEO asked me to make our fintech project "bank-level s
 
 ## 2. Tell us about a time AI-generated code was wrong or risky. How did you catch it and what did you do?
 
-
-
+On a React Native sales app at PlatformA, Android worked but iOS crashed at launch, so I used Claude Code to audit the iOS native setup. It fixed the Firebase crash and told me our invite deep link (the custom URL scheme) already worked on iOS. That was wrong: `AppDelegate.swift` never passed incoming URLs to React Native, so the link opened the app but the invite code never reached the JavaScript side. It came out because I didn't accept "build succeeded" as done: I had it fix the remaining iOS gaps, then run the app on the simulator and open a real invite link. It added the two missing URL handlers, and the test link then opened the Register screen with the code filled in. Since then I treat "it works" from an AI as a claim to check on the real platform, not a result.
 
 ## 3. What is the fastest you have shipped something real? What did you choose to skip or defer to get there?
 
