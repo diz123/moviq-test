@@ -5,8 +5,7 @@
 
 ## 1. Describe a time the requirements were unclear. What did you do?
 
-
-
+At PlatformA Solution, my CEO asked me to make our fintech project "bank-level secure" because it was going to integrate with a partner bank's systems. Nobody had defined what that meant, so I didn't start coding. First I asked why the requirement had come up and what the bank would likely check before go-live. Then I turned "bank-level" into two measurable baselines: the OWASP Top 10 for the web app and the OWASP API Security Top 10 for the integration endpoints. We fixed the gaps we found against both lists, and we prepared for what the bank would probably require on the integration side, such as connecting over a VPN, before they asked. The vague request became a checklist we could test against, and the project passed the bank's POC and moved on to UAT.
 
 ## 2. Tell us about a time AI-generated code was wrong or risky. How did you catch it and what did you do?
 
