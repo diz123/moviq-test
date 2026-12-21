@@ -5,21 +5,19 @@
 
 ## 1. Describe a time the requirements were unclear. What did you do?
 
-At PlatformA Solution, my CEO asked me to make our fintech project "bank-level secure" because it was going to integrate with a partner bank's systems. Nobody had defined what that meant, so I didn't start coding. First I asked why the requirement had come up and what the bank would likely check before go-live. Then I turned "bank-level" into two measurable baselines: the OWASP Top 10 for the web app and the OWASP API Security Top 10 for the integration endpoints. We fixed the gaps we found against both lists, and we prepared for what the bank would probably require on the integration side, such as connecting over a VPN, before they asked. The vague request became a checklist we could test against, and the project passed the bank's POC and moved on to UAT.
+At PlatformA Solution our CEO asked me to make our fintech project "bank-level secure", because we were going to integrate with a partner bank. Nobody had defined what that means. Before writing code I asked why this came up and what the bank would check before go-live. Then I used two standards as the baseline: OWASP Top 10 for the web app and OWASP API Security Top 10 for the integration APIs. We fixed the gaps we found, and also prepared things the bank would likely require on the integration side, for example VPN connection, before they asked. The project passed the bank's POC and went to UAT.
 
 ## 2. Tell us about a time AI-generated code was wrong or risky. How did you catch it and what did you do?
 
-On a React Native sales app at PlatformA, Android worked but iOS crashed at launch, so I used Claude Code to audit the iOS native setup. It fixed the Firebase crash and told me our invite deep link (the custom URL scheme) already worked on iOS. That was wrong: `AppDelegate.swift` never passed incoming URLs to React Native, so the link opened the app but the invite code never reached the JavaScript side. It came out because I didn't accept "build succeeded" as done: I had it fix the remaining iOS gaps, then run the app on the simulator and open a real invite link. It added the two missing URL handlers, and the test link then opened the Register screen with the code filled in. Since then I treat "it works" from an AI as a claim to check on the real platform, not a result.
+Our React Native sales app at PlatformA worked on Android but crashed on iOS at launch. I used Claude Code to audit the iOS native setup. It fixed the Firebase crash and said the invite deep link (custom URL scheme) was already working on iOS, but this was wrong: AppDelegate.swift did not pass incoming URLs to React Native, so the link opened the app but the invite code was lost. I did not accept "build succeeded" as done. I asked it to fix the remaining iOS issues, run the app on the simulator and open a real invite link, and that is when the problem showed up. It added the two missing URL handlers, and after that the link opened the Register screen with the code filled in.
 
 ## 3. What is the fastest you have shipped something real? What did you choose to skip or defer to get there?
 
-
-
+A loan simulator for car loans, built and deployed in about 2.5 days in April 2026. Our team had meetings coming with bank sales and dealer sales, and both sides had trouble explaining loan packages to customers and comparing them. The user enters 3 of 4 values (income, car price, down payment, monthly payment) and the tool calculates the last one for 4 bank products; there is also an AI chat that fills the form. To make the date I skipped automated tests, login, and hosting our own model, and left Zalo/WhatsApp integration for later. What I kept was the loan calculation: bank rates in one place only, and every number from the AI validated before it goes into the form. Real sales staff tested it in UAT. Without tests I spent the last day doing hotfixes in production, mostly prompt and parsing issues with Vietnamese money formats like "30tr".
 
 ## 4. How do you keep quality high when AI makes it easy to produce a lot of code quickly?
 
-
-
+I built my own dev kit for Claude Code so the AI follows my workflow. First we agree a spec with concrete examples. The AI writes failing tests, I approve them, and they are locked so the AI cannot edit them later to make them pass. The kit does not let it mark work as done while tests, lint or security scans fail, and it blocks things like skipping git hooks, force push, merging its own PR or touching production data. For changes on payments, state or permissions there is a deeper review by a separate agent; small UI changes go faster. Mistakes from the AI are logged, and when one repeats across projects I add a rule to the kit.
 
 ## Links
 
