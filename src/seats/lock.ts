@@ -1,4 +1,4 @@
-// Every seat change runs here: one transaction holding the event row lock (ADR 0002).
+// Every seat change runs here: one transaction holding the event row lock.
 import { DrizzleQueryError, eq } from 'drizzle-orm';
 import { db } from '../db/client.ts';
 import { event } from '../db/schema.ts';
@@ -39,7 +39,7 @@ export async function withEventLock<T>(
       return result;
     });
   } catch (e) {
-    // Only database errors carry params; anything else (a test hook throwing on purpose, T11) passes through.
+    // Only database errors carry params; anything else (such as a test hook throwing on purpose) passes through.
     throw e instanceof DrizzleQueryError ? scrubbed(e) : e;
   }
 }

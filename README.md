@@ -78,12 +78,13 @@ Stack: Next.js (App Router, server actions), PostgreSQL 18, Drizzle ORM, Vitest.
 ## Time spent
 
 - **My hands-on time for Part 2: about 2 hours**: reading the AI's output, deciding, approving and checking the screens.
-- The commits run from 2026-12-20 11:33 to 2026-12-21 14:58. That is wall-clock time, not my working time: AI agents ran the implementation, tests and review rounds on their own between my check-ins.
+- The commits run from 2026-12-20 11:33 to 2026-12-21 16:46. That is wall-clock time, not my working time: AI agents ran the implementation, tests and review rounds on their own between my check-ins.
+- Every commit identity in the history (platforma-fin, phv.developer, Lynrch) is mine.
 - Planning on 2026-12-18 and 19 is not counted.
 
 ## AI usage notes
 
-I built this with Claude Code as the main tool and a second model as an extra reviewer. Every change went through tests written before the code, which I approved and then protected with a checksum, so the AI could not change them without me, and a review by fresh AI reviewers. The full log is in [`docs/ai-log.md`](docs/ai-log.md). Three moments where I rejected or changed its output:
+I built this with Claude Code as the main tool and a second model as an extra reviewer. Every change went through tests written before the code, which I approved and the AI could not change without my say, and a review by fresh AI reviewers. The full log is in [`docs/ai-log.md`](docs/ai-log.md). Three moments where I rejected or changed its output:
 
 1. **A test date that only moved the failure.** Three protected tests failed because their event date had passed by the real clock. The AI asked to change the date to a year later. That only postpones the failure, and the same file already faked the clock elsewhere. I allowed one change: run the two form actions on a faked clock, with no assertion changed or loosened, and I read the diff before protecting the file again.
 2. **One active spot per email, enforced by the database.** The AI's plan checked for a duplicate email in the code, with the database index as a backstop, and tested it one request after another. I required two concurrent signups with the same email to leave exactly one row, enforced by a partial unique index, on real Postgres. The code now inserts and lets the index refuse the second one.
@@ -92,7 +93,7 @@ I built this with Claude Code as the main tool and a second model as an extra re
 What I did not trust and checked myself:
 
 - A "concurrency" test from a second AI that ran its requests one after another: I replaced it with transactions held at a barrier.
-- Every screen, captured in a real browser at desktop and phone widths and compared with the approved mockups.
+- Every screen, captured in a real browser at desktop and phone widths and checked against the screen designs I approved before building (the mockups are not in this repo).
 - The `no-referrer` header and the absence of tokens in logs, checked on the real running server, not only in the config.
 - How Next.js answers a form posted without JavaScript (status 303), checked against the running app before a test relied on it.
 

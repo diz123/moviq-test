@@ -77,14 +77,14 @@ function summary(ev: LockedEvent, confirmed: number, now: Date): EventSummary {
   };
 }
 
-/** "Anna K.": the public form of a name (I4). */
+/** "Anna K.": the public form of a name. */
 function publicName(firstName: string, lastName: string): string {
   return `${firstName} ${[...lastName][0]}.`;
 }
 
 export async function listUpcoming(opts: Options = {}): Promise<EventSummary[]> {
   const now = opts.now ?? new Date();
-  // One query: each upcoming event with its Confirmed count; started events are hidden (V22, as V12 counts "started").
+  // One query: each upcoming event with its Confirmed count; started events are hidden from their exact start time.
   const rows = await db
     .select({ ev: event, confirmed: sql<number>`count(${spot.id}) filter (where ${spot.status} = 'confirmed')`.mapWith(Number) })
     .from(event)
@@ -99,7 +99,7 @@ export async function getEventPage(id: string, opts: Options = {}): Promise<Even
   if (!isUuid(id)) return null;
   const [ev] = await db.select().from(event).where(eq(event.id, id));
   if (!ev) return null;
-  // No email column is selected: the page cannot show what it never reads (I4).
+  // No email column is selected: the page cannot show what it never reads.
   const spots = await db
     .select({ firstName: spot.firstName, lastName: spot.lastName, status: spot.status })
     .from(spot)
@@ -144,7 +144,7 @@ export async function signup(eventId: string, raw: Record<string, unknown>, opts
     });
     return result ?? { ok: false, error: 'not_found' };
   } catch (e) {
-    // I2: the partial unique index on active spots refused a second active spot for this email.
+    // The partial unique index on active spots refused a second active spot for this email.
     if (e instanceof QueryFailed && e.code === '23505' && e.constraint === 'spot_active_email') {
       return { ok: false, error: 'duplicate_email' };
     }
@@ -185,10 +185,10 @@ export async function cancel(token: string, opts: Options = {}): Promise<CancelR
   if (!found) return { ok: false, error: 'not_found' };
   const now = opts.now ?? new Date();
   const result = await withEventLock(found.eventId, opts, async (tx, ev): Promise<CancelResult> => {
-    // Re-read under the lock: a cancel of the same link may have committed while this one waited (T28).
+    // Re-read under the lock: a cancel of the same link may have committed while this one waited.
     const [current] = await tx.select({ status: spot.status }).from(spot).where(eq(spot.id, found.id));
     if (!current) return { ok: false, error: 'not_found' };
-    if (current.status === 'cancelled') return { ok: false, error: 'already_cancelled' }; // V10 before V12 (T14)
+    if (current.status === 'cancelled') return { ok: false, error: 'already_cancelled' }; // already cancelled wins over started
     if (now >= ev.startsAt) return { ok: false, error: 'started' };
     await tx.update(spot).set({ status: 'cancelled' }).where(eq(spot.id, found.id));
     switch (current.status) {
@@ -201,7 +201,7 @@ export async function cancel(token: string, opts: Options = {}): Promise<CancelR
         throw new Error(`unknown spot status ${String(unknown)}`);
       }
     }
-    // I5: the freed seat goes to the lowest-seq waitlisted spot, in this transaction.
+    // The freed seat goes to the lowest-seq waitlisted spot, in this transaction.
     const [head] = await tx
       .select({ id: spot.id })
       .from(spot)

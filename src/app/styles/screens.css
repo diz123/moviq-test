@@ -1,8 +1,6 @@
-/* Hallmark · shape: app screen · genre: atmospheric · theme: locked system (DESIGN.md) · screens: home, create event, status page · signature: the seats meter on every event card · v2.0.0 */
-/* Hallmark · critique: weakest is the status page's single column at 1280, a lot of empty navy to the right; kept because one job per visit (keep the link, maybe cancel) reads straight down */
-/* waive 19: the em dashes are product copy fixed in brief.md */
-/* waive 34: project rule, no overflow-x: clip on html/body; overflow is checked at 390 with scrollWidth instead */
-/* waive 63: "← All events" is the back link the brief asks for; the arrow is a separate aria-hidden span */
+/* Home, create event and status page. The status page stays one column on desktop: one job per visit (keep the link, maybe cancel), read straight down. */
+/* No overflow-x clip on html/body: overflow is checked at 390px with scrollWidth instead. */
+/* The em dashes in the copy are intended; in "← All events" the arrow is a separate aria-hidden span. */
 /* Extra components for the home, create and status screens, on design/tokens.css; event.css holds the shared ones. */
 
 

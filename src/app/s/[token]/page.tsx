@@ -22,7 +22,7 @@ export default async function StatusPage({
   const spot = await getSpot(token);
   if (!spot) notFound();
   const query = (await searchParams) ?? {};
-  // Cancelling is possible only for an active spot before the start (V10, V12); the save-link box shows only then (brief Q5).
+  // Cancelling is possible only for an active spot before the start; the save-link box shows only then.
   const canCancel = isActive(spot.status) && !spot.event.started;
   const self = `/s/${token}`;
 
