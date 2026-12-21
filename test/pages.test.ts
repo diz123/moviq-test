@@ -36,7 +36,7 @@ async function countSpots(): Promise<number> {
   return rows[0].n;
 }
 
-describe('T18 (V13) public names', () => {
+describe('public names', () => {
   it('shows "Anna K.", "An N.", "Carlos R." and no email or full last name', async () => {
     const id = await newEvent(2);
     for (const [firstName, lastName, email] of [
@@ -52,7 +52,7 @@ describe('T18 (V13) public names', () => {
   });
 });
 
-describe('T19 (V14) the cancel token', () => {
+describe('the cancel token', () => {
   it('only its SHA-256 hash is stored; an altered token and "zzz" are not found and change nothing', async () => {
     const id = await newEvent(2);
     const r = await signup(id, { firstName: 'Anna', lastName: 'Kim', email: 'anna@example.com' }, { now });
@@ -72,7 +72,7 @@ describe('T19 (V14) the cancel token', () => {
   });
 });
 
-describe('T25 (V23) unknown event', () => {
+describe('unknown event', () => {
   it.each([['an unknown id', '7d3c2a10-0000-4000-8000-000000000000'], ['a malformed id', 'not-a-uuid']])(
     '%s: page and signup show not found, nothing stored',
     async (_label, id) => {

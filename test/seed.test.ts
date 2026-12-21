@@ -27,8 +27,8 @@ async function at<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-describe('the demo seed (V17)', () => {
-  it('S1: on an empty database — one full event with a waitlist, the demo attendee Confirmed first, the token stored only as its hash', async () => {
+describe('the demo seed', () => {
+  it('on an empty database — one full event with a waitlist, the demo attendee Confirmed first, the token stored only as its hash', async () => {
     expect(await seed({ now })).toBe('seeded');
     const { rows: events } = await pool.query<{ title: string; capacity: number; starts_at: Date }>('select * from event');
     expect(events).toHaveLength(1);
@@ -50,14 +50,14 @@ describe('the demo seed (V17)', () => {
     expect(DEMO_TOKEN).toBe('demo-only-cancel-link-not-a-secret-00000000');
   });
 
-  it('S2: when any event exists, and on a second run, nothing is added', async () => {
+  it('when any event exists, and on a second run, nothing is added', async () => {
     expect(await seed({ now })).toBe('seeded');
     const before = await snapshot();
     expect(await seed({ now })).toBe('skipped');
     expect(await snapshot()).toEqual(before);
   });
 
-  it('S2: when an organizer already created an event, nothing is added', async () => {
+  it('when an organizer already created an event, nothing is added', async () => {
     const r = await createEvent({ title: 'Organizer retro', startsAt: '2026-12-19T05:00:00.000Z', capacity: '4' }, { now });
     expect(r.ok).toBe(true);
     const before = await snapshot();
@@ -65,7 +65,7 @@ describe('the demo seed (V17)', () => {
     expect(await snapshot()).toEqual(before);
   });
 
-  it('S3: the demo link cancels the demo attendee and promotes the first waitlisted', async () => {
+  it('the demo link cancels the demo attendee and promotes the first waitlisted', async () => {
     await seed({ now });
     expect(await cancel(DEMO_TOKEN, { now })).toEqual({ ok: true, status: 'cancelled', promoted: true });
     const { rows } = await pool.query<{ first_name: string; status: string }>('select first_name, status from spot order by seq');
@@ -80,7 +80,7 @@ describe('the demo seed (V17)', () => {
     expect((await getEventPage(ev[0].id, { now }))?.waitlist).toEqual([{ name: 'Minh Khôi L.', position: 1 }]);
   });
 
-  it('S4: the home page lists the seeded event as full; the demo link says Confirmed', async () => {
+  it('the home page lists the seeded event as full; the demo link says Confirmed', async () => {
     await seed({ now });
     const page = text(await at(async () => renderToString(await Home())));
     expect(page).toContain('Team lunch at Quán Hiên Nhà');
@@ -93,13 +93,13 @@ describe('the demo seed (V17)', () => {
     expect(status).toContain('You’re confirmed');
   });
 
-  it.each([[undefined], ['0'], ['true'], ['yes']])('S5: SEED_DEMO=%j writes nothing, even on an empty database', async (value) => {
+  it.each([[undefined], ['0'], ['true'], ['yes']])('SEED_DEMO=%j writes nothing, even on an empty database', async (value) => {
     expect(await seedIfDemo({ SEED_DEMO: value }, { now })).toBe('skipped');
     const { rows } = await pool.query<{ n: number }>('select count(*)::int as n from event');
     expect(rows[0].n).toBe(0);
   });
 
-  it('S5: SEED_DEMO="1" seeds; only the compose app service sets it', async () => {
+  it('SEED_DEMO="1" seeds; only the compose app service sets it', async () => {
     expect(await seedIfDemo({ SEED_DEMO: '1' }, { now })).toBe('seeded');
     const compose = readFileSync('compose.yaml', 'utf8');
     const app = compose.slice(compose.indexOf('\n  app:'), compose.indexOf('\n  test:'));

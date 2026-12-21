@@ -35,8 +35,8 @@ async function home(): Promise<string> {
   }
 }
 
-describe('T24 (V22) upcoming events, soonest first', () => {
-  it('T24: yesterday, in 2 days, tomorrow → tomorrow, then in 2 days; yesterday hidden; Create event', async () => {
+describe('upcoming events, soonest first', () => {
+  it('yesterday, in 2 days, tomorrow → tomorrow, then in 2 days; yesterday hidden; Create event', async () => {
     await eventAt('Yesterday standup', new Date(now.getTime() - day));
     await eventAt('In two days retro', new Date(now.getTime() + 2 * day));
     await eventAt('Tomorrow lunch', new Date(now.getTime() + day));
@@ -53,7 +53,7 @@ describe('T24 (V22) upcoming events, soonest first', () => {
     expect(html).toContain('href="/events/new"');
   });
 
-  it('T24b: an event starting exactly now is hidden; one a minute later is listed', async () => {
+  it('an event starting exactly now is hidden; one a minute later is listed', async () => {
     await eventAt('Starts now', now);
     await eventAt('Starts in a minute', new Date(now.getTime() + 60_000));
     expect((await listUpcoming({ now })).map((e) => e.title)).toEqual(['Starts in a minute']);
@@ -62,7 +62,7 @@ describe('T24 (V22) upcoming events, soonest first', () => {
     expect(page).toContain('Starts in a minute');
   });
 
-  it('T24c: cards show seats left, the waitlist note, the meter and a link; cancelled spots are not counted', async () => {
+  it('cards show seats left, the waitlist note, the meter and a link; cancelled spots are not counted', async () => {
     const full = await eventAt('Full lunch', new Date(now.getTime() + day), 3);
     await fill(full, 4, 'f');
     const open = await eventAt('Open retro', new Date(now.getTime() + 2 * day), 12);
@@ -85,7 +85,7 @@ describe('T24 (V22) upcoming events, soonest first', () => {
   it.each([
     ['no events', async () => {}],
     ['only started events', async () => void (await eventAt('Over already', new Date(now.getTime() - 60_000)))],
-  ])('T24d: %s → the empty state with Create event', async (_name, setup) => {
+  ])('%s → the empty state with Create event', async (_name, setup) => {
     await setup();
     const html = await home();
     const page = text(html);

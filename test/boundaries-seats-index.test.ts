@@ -36,7 +36,7 @@ describe('boundaries (allowlist)', () => {
     expect(bad).toEqual([]);
   });
 
-  it('B: the comment stripper keeps an import that follows a comment with an apostrophe', () => {
+  it('the comment stripper keeps an import that follows a comment with an apostrophe', () => {
     const src = "import {\n  a, // don't\n} from '../db/client.ts';\n";
     expect([...stripComments(src).matchAll(specRe)].map((m) => m[1])).toEqual(['../db/client.ts']);
   });
