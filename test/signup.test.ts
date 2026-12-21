@@ -1,4 +1,4 @@
-// Ticket 002 (lane L, locked): sign up, waitlist, duplicates, concurrency. Spec 001 T4–T7, T15.
+// Signup: input limits, confirmed or waitlisted with a position, one active spot per email, races for the last seat.
 import { createHash } from 'node:crypto';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';

@@ -1,4 +1,4 @@
-// Ticket 004 (lane L, locked): the home page when the list cannot load (case table T24e).
+// When the event list cannot load, the home page shows an error notice with Refresh.
 import { renderToString } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import Home from '../src/app/(home)/page.tsx';

@@ -1,4 +1,4 @@
-// Tickets 002 and 003 (lane L, locked): T20 (V15) against the real server over HTTP, its whole output captured.
+// Against the real server over HTTP: the status page sends no-referrer, and no output ever holds a cancel token.
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createEvent, getSpot, signup } from '../src/seats/index.ts';
