@@ -78,8 +78,8 @@ Stack: Next.js (App Router, server actions), PostgreSQL 18, Drizzle ORM, Vitest.
 ## Time spent
 
 - **My hands-on time for Part 2: about 2 hours**: reading the AI's output, deciding, approving and checking the screens.
-- The commits run from 2026-12-20 11:33 to 2026-12-21 16:46. That is wall-clock time, not my working time: AI agents ran the implementation, tests and review rounds on their own between my check-ins.
-- Every commit identity in the history (platforma-fin, phv.developer, Lynrch) is mine.
+- The commits run from 2026-12-20 11:33 to 2026-12-21 23:31. That is wall-clock time, not my working time: AI agents ran the implementation, tests and review rounds on their own between my check-ins.
+- All commits are mine (GitHub: diz123; merges made on GitHub show as Lynrch).
 - Planning on 2026-12-18 and 19 is not counted.
 
 ## AI usage notes
