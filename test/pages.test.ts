@@ -1,4 +1,4 @@
-// Ticket 002 (lane L, locked): public names, the token, unknown events. Spec 001 T18, T19, T25.
+// Public pages show first name and last initial only, never an email; the cancel token is stored only as a hash.
 import { createHash } from 'node:crypto';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';

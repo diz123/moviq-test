@@ -1,4 +1,4 @@
-// Round-1 review cases (ticket 001): what the locked tests did not check yet.
+// The event page shows the time, capacity and seats left; the create form's start time needs a time zone.
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';

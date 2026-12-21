@@ -1,4 +1,4 @@
-# One image for the app and the test runner (ADR 0001).
+# One image for both the app and the test runner, so the tests run what ships.
 FROM node:26-slim
 WORKDIR /app
 COPY package.json package-lock.json ./

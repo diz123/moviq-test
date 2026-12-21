@@ -1,4 +1,4 @@
-// Round-1 review (ticket 001): the "only src/seats/index" boundary as an allowlist, with comments
+// Code in src/app may reach src/seats only through src/seats/index, and never src/db: every import is checked, with comments
 // stripped first so an apostrophe in a comment cannot hide an import.
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';

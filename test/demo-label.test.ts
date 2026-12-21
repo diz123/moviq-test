@@ -1,4 +1,4 @@
-// Ticket 004 (lane L, locked): the seeded event is labelled "Demo data" on screen (review F4; case table S6, S6b).
+// The seeded demo event is labelled "Demo data" on its card and event page, matched by its id, not its title.
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { seed } from '../scripts/seed.ts';

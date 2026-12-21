@@ -1,4 +1,4 @@
-// Ticket 002 review F2 (B:, not locked): a database error during signup must not carry the attendee's name or email.
+// A database error during signup must not put the attendee's name or email into the log.
 import { inspect } from 'node:util';
 import { describe, expect, it, vi } from 'vitest';
 import { signupAction } from '../src/app/actions.ts';

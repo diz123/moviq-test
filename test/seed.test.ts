@@ -1,4 +1,4 @@
-// Ticket 004 (lane L, locked): the demo seed. Spec 001 V17; case table S1–S5.
+// The demo seed: written only into an empty database, and its public cancel link promotes the first waitlisted person.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { renderToString } from 'react-dom/server';
