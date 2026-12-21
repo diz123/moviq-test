@@ -1,10 +1,13 @@
 // The only module the app imports for data. Design: Types & contracts.
-import { and, asc, count, eq, inArray, lt } from 'drizzle-orm';
+import { and, asc, count, eq, gt, inArray, lt, sql } from 'drizzle-orm';
 import { db } from '../db/client.ts';
 import { event, spot } from '../db/schema.ts';
 import { type LockedEvent, QueryFailed, withEventLock } from './lock.ts';
 import { isUuid, parseEventInput, parseSignupInput } from './parse.ts';
 import { hashToken, newToken } from './token.ts';
+
+/** The demo seed's event (scripts/seed.ts), a fixed UUIDv7; pages label it "Demo data". */
+export const DEMO_EVENT_ID = '01a29335-6600-7ca8-9d1b-edbd07b8a591';
 
 export { PAST_START } from './parse.ts';
 
@@ -77,6 +80,19 @@ function summary(ev: LockedEvent, confirmed: number, now: Date): EventSummary {
 /** "Anna K.": the public form of a name (I4). */
 function publicName(firstName: string, lastName: string): string {
   return `${firstName} ${[...lastName][0]}.`;
+}
+
+export async function listUpcoming(opts: Options = {}): Promise<EventSummary[]> {
+  const now = opts.now ?? new Date();
+  // One query: each upcoming event with its Confirmed count; started events are hidden (V22, as V12 counts "started").
+  const rows = await db
+    .select({ ev: event, confirmed: sql<number>`count(${spot.id}) filter (where ${spot.status} = 'confirmed')`.mapWith(Number) })
+    .from(event)
+    .leftJoin(spot, eq(spot.eventId, event.id))
+    .where(gt(event.startsAt, now))
+    .groupBy(event.id)
+    .orderBy(asc(event.startsAt), asc(event.id));
+  return rows.map((r) => summary(r.ev, r.confirmed, now));
 }
 
 export async function getEventPage(id: string, opts: Options = {}): Promise<EventPage | null> {
