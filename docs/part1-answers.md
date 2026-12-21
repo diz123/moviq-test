@@ -21,8 +21,8 @@ I built my own dev kit for Claude Code so the AI follows my workflow. First we a
 
 ## Links
 
-> Please also include links to your GitHub, portfolio, or anything you have shipped that you are
-> proud of. If your work is private, briefly describe what you built and your role.
+My work is private. At PlatformA Solution, a startup that sits between banks and car dealers, I'm the Tech Lead / Solution Architect:
+- **Car-loan platform:** connects dealers with a partner bank. It has a React Native sales app, web and ops portals, ID document capture with a secure vault, an audit trail, and mTLS to the bank. I led the architecture and built most of it. It passed the bank's POC and is now in UAT.
+- **Loan AI Simulator:** a tool that helps bank and dealer sales staff understand and compare loan packages. You enter 3 of 4 values, it works out the 4th, and an AI chat fills in the form for you. I built it in about 2.5 days, and real salespeople used it in UAT.
 
-
-
+Before that, I was a Full-stack Developer at Brilliant Tech, working on **QuitSmoker**, which connects patients who want to quit smoking with clinics and syncs their data to US and Canadian health systems. Patients get a breath analyzer that pairs with a React Native app and sends readings to their doctor, who tracks progress and sends appointments or Q&A check-ins.
