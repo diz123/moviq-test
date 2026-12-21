@@ -304,3 +304,101 @@ Two verifiers confirmed both findings. A search of the tests found no assertion 
 T9 also checks Anna's two rows (`cancelled`, `waitlisted`) and that her new sequence
 is above her first. The spec's V10, T13 and T14 now quote "Your spot is cancelled"
 with "This spot was cancelled earlier.". The user relocked the test.
+
+## 2026-12-20 19:00 — Seed data: a real brand name, and no guard against production
+
+**What the AI proposed**
+Seed data for the demo: one event "Team lunch at Phở Hòa", and a fixed, public demo
+cancel token, seeded whenever the `event` table is empty.
+
+**Why it was wrong or not good enough**
+The user: "use a made-up venue name instead of 'Phở Hòa' (it's a real brand)", and
+"the seed must only run in dev/demo, never in production. The README states the demo
+link is public on purpose." Seeding on any empty database would put a known cancel
+link into a fresh production database; a real brand name in demo data suggests a
+link to that business.
+
+**How it was verified**
+The user's own knowledge of the brand; reading the plan showed nothing stopped the
+seed from running outside the demo.
+
+**What we did instead**
+The venue is invented ("Quán Hiên Nhà"; names keep their Vietnamese diacritics). The
+seed runs only when `SEED_DEMO` is exactly "1", which only the app service in
+`compose.yaml` sets; a test (S5) checks other values write nothing. The README will
+say the demo link is public on purpose.
+
+## 2026-12-20 15:20 — Signup: names and emails written to the server log (added late)
+
+This entry was missed when it happened; it is added at the end of the build, with the
+review record it comes from.
+
+**What the AI proposed**
+The signup code let any database error other than the duplicate-email one pass up
+unchanged ("any other DB error → thrown", in the design's failure path). It
+shipped with tests that never looked at what an error carries.
+
+**Why it was wrong or not good enough**
+Review round 1 of the signup work: a database error during signup writes the
+attendee's name and email into the server log. Drizzle puts the query's parameters in
+its error message, and Next.js logs any error a server action throws. The spec says
+personal data is never logged. The user approved the fix with one requirement: "the
+test must assert that neither the name nor the email appears in the log output".
+
+**How it was verified**
+A new test forces a real database clash during signup and captures console output,
+stdout, stderr and the printed error. It was run once with the fix removed and showed
+the raw "Failed query" message with the parameters; with the fix it shows only
+"database query failed (23505)" and none of the name or email.
+
+**What we did instead**
+Every seat change runs inside one locked transaction that turns a database error into
+an error holding only Postgres's code and constraint name; the duplicate-email check
+reads that code. The rule is written in the module's notes so the next change keeps
+it.
+
+## 2026-12-21 — Home page review: demo data not labelled, time spent reported as wall clock
+
+**What the AI proposed**
+The demo seed showed its invented event and attendees with no label on screen; only
+the README said they were demo data. The README's "Time spent" gave about 12 hours,
+computed from the first to the last commit of the build day.
+
+**Why it was wrong or not good enough**
+The project's design rules ban unlabelled demo data, and two reviewers flagged it.
+The user chose a visible label: 'Add a small muted "Demo data" line on the seeded
+event. No locked test changes.' On time, the user: the commit span includes breaks;
+the README must give the real active time, and say that any time over 3 hours went to
+review and testing beyond the brief, without rounding it down.
+
+**How it was verified**
+A new locked test checks the seeded event is labelled on its card and its event page,
+and that an organizer's event with the same title is not. Screens were captured at
+desktop and phone widths on a fresh database.
+
+**What we did instead**
+The seed creates its event with a fixed id, and the pages label that id only, so the
+label cannot be copied by giving another event the same title. The time section uses
+the user's number.
+
+## 2026-12-21 — Demo event id: a made-up pattern instead of a real UUIDv7
+
+**What the AI proposed**
+A fixed id for the seeded demo event, `de300000-0000-4000-8000-000000000001`: a
+hand-made value shaped like a version-4 UUID, chosen to be easy to spot.
+
+**Why it was wrong or not good enough**
+The user: "de300000-0000-4000-8000-000000000001 id look not good i think should chang
+to uuidv7". The id looks fake next to the app's other ids, and claims to be a random
+v4 UUID when it is not.
+
+**How it was verified**
+Python's `uuid` module reads the new id as version 7, with a timestamp of
+2026-12-20 11:28 UTC. The full test suite passed (93 of 93); the tests import the
+constant, so no locked test changed. A fresh `docker compose up` seeded the event
+under the new id, showed "Demo data" on its card and event page, and the README
+demo link still cancelled the demo attendee and promoted the first waitlisted
+person.
+
+**What we did instead**
+`DEMO_EVENT_ID` is a fixed, valid UUIDv7: `01a29335-6600-7ca8-9d1b-edbd07b8a591`.

@@ -25,8 +25,6 @@
 .event-card:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); transition: none; }
 @media (hover: hover) and (pointer: fine) { .event-card:hover { border-color: var(--color-border-strong); transform: translateY(-2px); } }
 .event-card:active { transform: translateY(0); }
-/* the beam is sized to the full track so its colour marks the position */
-.event-card .meter span { background-size: var(--full, 100%) 100%; }
 
 /* skeleton */
 .bone { display: block; height: 1rem; border-radius: var(--radius-pill); background: var(--color-surface-raised); animation: pulse 1.4s ease-in-out infinite alternate; }
