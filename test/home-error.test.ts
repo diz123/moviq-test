@@ -11,7 +11,7 @@ vi.mock('../src/seats/index.ts', async (original) => ({
   },
 }));
 
-it('T24e: a failing list shows the error notice with Refresh, and no error text', async () => {
+it('a failing list shows the error notice with Refresh, and no error text', async () => {
   const html = renderToString(await Home());
   const page = text(html);
   expect(page).toContain('Upcoming events');

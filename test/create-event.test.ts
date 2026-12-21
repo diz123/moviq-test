@@ -10,7 +10,7 @@ const now = new Date('2026-12-18T03:00:00.000Z');
 const lunch = { title: 'Team lunch', startsAt: '2026-12-19T05:00:00.000Z', capacity: '3' };
 
 describe('create an event', () => {
-  it('T1 (V1): Team lunch, capacity 3, shows on its event page with 3 seats left', async () => {
+  it('Team lunch, capacity 3, shows on its event page with 3 seats left', async () => {
     const created = await createEvent(lunch, { now });
     expect(created.ok).toBe(true);
     if (!created.ok) return;
@@ -37,25 +37,25 @@ describe('create an event', () => {
     }
   });
 
-  it('T2 (V2): a start one minute before now is rejected and nothing is stored', async () => {
+  it('a start one minute before now is rejected and nothing is stored', async () => {
     const r = await createEvent({ ...lunch, startsAt: '2026-12-18T02:59:00.000Z' }, { now });
     expect(r).toMatchObject({ ok: false, error: 'invalid', fields: { startsAt: expect.any(String) } });
     expect(await countEvents()).toBe(0);
   });
 
-  it('T3 (V2): a start exactly at now is rejected and nothing is stored', async () => {
+  it('a start exactly at now is rejected and nothing is stored', async () => {
     const r = await createEvent({ ...lunch, startsAt: '2026-12-18T03:00:00.000Z' }, { now });
     expect(r).toMatchObject({ ok: false, error: 'invalid', fields: { startsAt: expect.any(String) } });
     expect(await countEvents()).toBe(0);
   });
 
-  it('B1 (V2): a start one minute after now is accepted', async () => {
+  it('a start one minute after now is accepted', async () => {
     const r = await createEvent({ ...lunch, startsAt: '2026-12-18T03:01:00.000Z' }, { now });
     expect(r.ok).toBe(true);
     expect(await countEvents()).toBe(1);
   });
 
-  it.each([['not-a-date'], [undefined]])('B2 (V2): start %s is rejected and nothing is stored', async (startsAt) => {
+  it.each([['not-a-date'], [undefined]])('start %s is rejected and nothing is stored', async (startsAt) => {
     const r = await createEvent({ ...lunch, startsAt }, { now });
     expect(r).toMatchObject({ ok: false, error: 'invalid', fields: { startsAt: expect.any(String) } });
     expect(await countEvents()).toBe(0);
@@ -63,7 +63,7 @@ describe('create an event', () => {
 });
 
 describe('time zones', () => {
-  it('T21 (V18): 12:00 entered in UTC+7 is sent and stored as 05:00 UTC, and shown in each viewer zone', async () => {
+  it('12:00 entered in UTC+7 is sent and stored as 05:00 UTC, and shown in each viewer zone', async () => {
     const sent = localInputToUtc('2026-12-20T12:00');
     expect(sent).toBe('2026-12-20T05:00:00.000Z');
 

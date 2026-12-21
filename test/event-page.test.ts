@@ -20,8 +20,8 @@ async function renderPage(id: string): Promise<string> {
   }
 }
 
-describe('event page shows what V1 promises', () => {
-  it('B: T1 (V1) end to end — 12:00 local, capacity 3: page carries the UTC time, capacity and seats left; the viewer sees 12:00 (GMT+7)', async () => {
+describe('event page shows the created event', () => {
+  it('end to end — 12:00 local, capacity 3: page carries the UTC time, capacity and seats left; the viewer sees 12:00 (GMT+7)', async () => {
     const startsAt = localInputToUtc('2026-12-19T12:00');
     const r = await createEvent({ title: 'Team lunch', startsAt, capacity: '3' }, { now });
     if (!r.ok) throw new Error('create failed');
@@ -36,13 +36,13 @@ describe('event page shows what V1 promises', () => {
     expect(formatLocal(page!.startsAt.toISOString())).toBe('Sat 19 Dec 2026, 12:00 (GMT+7)');
   });
 
-  it('B: one seat left reads "1 seat left"', async () => {
+  it('one seat left reads "1 seat left"', async () => {
     const r = await createEvent({ title: 'Solo', startsAt: '2026-12-19T05:00:00.000Z', capacity: '1' }, { now });
     if (!r.ok) throw new Error('create failed');
     expect(await renderPage(r.id)).toContain('1 seat left<');
   });
 
-  it('B: T21 (V18) formats the value read back from the database', async () => {
+  it('formats the value read back from the database', async () => {
     const r = await createEvent({ title: 'Team lunch', startsAt: localInputToUtc('2026-12-20T12:00'), capacity: '3' }, { now });
     if (!r.ok) throw new Error('create failed');
     const page = await getEventPage(r.id, { now });
@@ -52,13 +52,13 @@ describe('event page shows what V1 promises', () => {
 });
 
 describe('start time input', () => {
-  it('B: a server render leaves the hidden UTC value empty (the browser fills it)', () => {
+  it('a server render leaves the hidden UTC value empty (the browser fills it)', () => {
     const html = renderToString(createElement(StartsAtInput, { defaultLocal: '2026-12-20T12:00' }));
     expect(html).toMatch(/name="startsAt" value=""/);
   });
 
   it.each([['2026-12-25 12:00'], ['2027'], ['2026-12-20T12:00'], ['2026-12-20']])(
-    'B: start %s has no zone and is rejected',
+    'start %s has no zone and is rejected',
     async (startsAt) => {
       const r = await createEvent({ title: 'Team lunch', startsAt, capacity: '3' }, { now });
       expect(r).toMatchObject({ ok: false, fields: { startsAt: 'Enter a date and time' } });
@@ -66,7 +66,7 @@ describe('start time input', () => {
     },
   );
 
-  it('B: an explicit offset is accepted', async () => {
+  it('an explicit offset is accepted', async () => {
     const r = await createEvent({ title: 'Team lunch', startsAt: '2026-12-20T12:00+07:00', capacity: '3' }, { now });
     expect(r.ok).toBe(true);
   });
@@ -79,19 +79,19 @@ describe('create-rejected banner', () => {
     return f;
   };
 
-  it('B: only the start has passed — form-level banner', async () => {
+  it('only the start has passed — form-level banner', async () => {
     const r = await createEventAction(null, form({ title: 'Team lunch', startsAt: '2020-01-01T00:00:00.000Z', capacity: '3' }));
     expect(r?.error).toBe('This start time has passed. Pick a later time.');
     expect(await countEvents()).toBe(0);
   });
 
-  it('B: a past start with another invalid field — field errors, no banner', async () => {
+  it('a past start with another invalid field — field errors, no banner', async () => {
     const r = await createEventAction(null, form({ title: '', startsAt: '2020-01-01T00:00:00.000Z', capacity: '3' }));
     expect(r?.error).toBeUndefined();
     expect(r?.fields).toMatchObject({ title: 'Enter a title', startsAt: 'Pick a time in the future' });
   });
 
-  it('B: an empty start — field error, no banner', async () => {
+  it('an empty start — field error, no banner', async () => {
     const r = await createEventAction(null, form({ title: 'Team lunch', startsAt: '', capacity: '3' }));
     expect(r?.error).toBeUndefined();
     expect(r?.fields).toEqual({ startsAt: 'Enter a date and time' });
@@ -99,7 +99,7 @@ describe('create-rejected banner', () => {
 });
 
 describe('database rules', () => {
-  it('B: T22 (V20) a waitlisted spot also counts as active', async () => {
+  it('a waitlisted spot also counts as active', async () => {
     const { rows } = await pool.query<{ id: string }>(
       `insert into event (title, starts_at, capacity) values ('Team lunch', now() + interval '1 day', 1) returning id`,
     );
@@ -115,7 +115,7 @@ describe('database rules', () => {
 });
 
 describe('create-rejected banner (re-review)', () => {
-  it('B: a start without a zone is a field error, not "has passed"', async () => {
+  it('a start without a zone is a field error, not "has passed"', async () => {
     const f = new FormData();
     for (const [k, v] of Object.entries({ title: 'Team lunch', startsAt: '2026-12-25 12:00', capacity: '3' })) f.set(k, v);
     const r = await createEventAction(null, f);

@@ -23,12 +23,12 @@ function insertSecondAnna(eventId: string) {
 }
 
 describe('database rules', () => {
-  it('T22 (V20): a second active spot for the same event and email is rejected by the database', async () => {
+  it('a second active spot for the same event and email is rejected by the database', async () => {
     const id = await eventWithAnna('confirmed');
     await expect(insertSecondAnna(id)).rejects.toMatchObject({ code: '23505', constraint: 'spot_active_email' });
   });
 
-  it('B3 (V20): the same insert is accepted when the first spot is cancelled', async () => {
+  it('the same insert is accepted when the first spot is cancelled', async () => {
     const id = await eventWithAnna('cancelled');
     await expect(insertSecondAnna(id)).resolves.toMatchObject({ rowCount: 1 });
   });

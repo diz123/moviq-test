@@ -45,7 +45,7 @@ async function statusText(token: string): Promise<string> {
   return atNow(async () => text(renderToString(await StatusPage({ params: Promise.resolve({ token }) }))));
 }
 
-describe('T4 (V3) every input outside its limit is rejected, nothing stored', () => {
+describe('every input outside its limit is rejected, nothing stored', () => {
   const ok = { firstName: 'Anna', lastName: 'Kim', email: 'anna@example.com' };
   it.each([
     ['firstName', '', 'Enter your first name'],
@@ -88,7 +88,7 @@ describe('T4 (V3) every input outside its limit is rejected, nothing stored', ()
 });
 
 describe('sign up', () => {
-  it('T5 (V4): capacity 2 with 1 confirmed — Anna Kim is Confirmed, 0 seats left, lands on her status page', async () => {
+  it('capacity 2 with 1 confirmed — Anna Kim is Confirmed, 0 seats left, lands on her status page', async () => {
     const id = await newEvent(2);
     await join(id, 'Bo');
     const form = new FormData();
@@ -102,7 +102,7 @@ describe('sign up', () => {
     expect(await statusText(token)).toContain('You’re confirmed');
   });
 
-  it('T6 (V5): capacity 1, A confirmed, B and C waitlisted — D is Waitlisted and her page shows "position 3"', async () => {
+  it('capacity 1, A confirmed, B and C waitlisted — D is Waitlisted and her page shows "position 3"', async () => {
     const id = await newEvent(1);
     await join(id, 'A');
     await join(id, 'B');
@@ -114,7 +114,7 @@ describe('sign up', () => {
   });
 
   it.each([['confirmed', false], ['waitlisted', true]] as const)(
-    'T7 (V6): Anna %s — " ANNA@Example.com " is refused, no spot created',
+    'Anna %s — " ANNA@Example.com " is refused, no spot created',
     async (_status, boFirst) => {
       const id = await newEvent(1);
       if (boFirst) await join(id, 'Bo');
@@ -132,7 +132,7 @@ describe('sign up', () => {
     },
   );
 
-  it('T7b (V6, I2): the same email in two concurrent signups — exactly 1 row, the other duplicate_email, 20 runs', async () => {
+  it('the same email in two concurrent signups — exactly 1 row, the other duplicate_email, 20 runs', async () => {
     for (let run = 0; run < 20; run++) {
       await pool.query('truncate spot, event');
       const id = await newEvent(5);
@@ -148,14 +148,14 @@ describe('sign up', () => {
     }
   });
 
-  it('T7b (I2): the duplicate rule lives in the database — a partial unique index on active spots', async () => {
+  it('the duplicate rule lives in the database — a partial unique index on active spots', async () => {
     const { rows } = await pool.query<{ indexdef: string }>(
       `select indexdef from pg_indexes where tablename = 'spot' and indexname = 'spot_active_email'`,
     );
     expect(rows[0].indexdef).toMatch(/UNIQUE INDEX .*\(event_id, email_normalized\) WHERE .*confirmed.*waitlisted/);
   });
 
-  it('T7c (V7, I2): after Anna’s spot is cancelled, the same email signs up again', async () => {
+  it('after Anna’s spot is cancelled, the same email signs up again', async () => {
     const id = await newEvent(2);
     const first = await join(id, 'Anna', 'anna@example.com');
     await pool.query(`update spot set status = 'cancelled' where token_hash = $1`, [
@@ -171,7 +171,7 @@ describe('sign up', () => {
 });
 
 describe('concurrency', () => {
-  it('T15 (V11): capacity 1, two signups released together — 1 Confirmed, 1 Waitlisted at position 1, 2 rows; 50 runs', async () => {
+  it('capacity 1, two signups released together — 1 Confirmed, 1 Waitlisted at position 1, 2 rows; 50 runs', async () => {
     for (let run = 0; run < 50; run++) {
       await pool.query('truncate spot, event');
       const id = await newEvent(1);
