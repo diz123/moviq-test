@@ -57,7 +57,7 @@ Stack: Next.js (App Router, server actions), PostgreSQL 18, Drizzle ORM, Vitest.
 
 ## Tests, and why these
 
-93 tests, chosen where a bug would hurt most:
+100 tests, chosen where a bug would hurt most:
 
 - **Races on real Postgres**, with both transactions held at a barrier and released together, so they truly overlap: two signups for the last seat, two cancels at once, the same cancel link submitted twice, and a cancel at the same moment as a new signup (50 runs each); two signups with the same email (20 runs). Without the barrier, overlap would be luck and the tests would pass even with the lock removed.
 - **Promotion:** the right person is promoted, and a failure in the middle of a cancel changes nothing.
