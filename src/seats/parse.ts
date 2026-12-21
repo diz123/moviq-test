@@ -17,6 +17,13 @@ function text(v: unknown): string {
   return typeof v === 'string' ? v.normalize('NFC').trim() : '';
 }
 
+/** Date() rolls an impossible day or hour (30 February, 24:00) over to a later one: the input's own date and time must survive. */
+function sameWallClock(input: string, d: Date): boolean {
+  const z = input.match(/([+-])(\d{2}):(\d{2})$/);
+  const offsetMin = z ? (z[1] === '-' ? -1 : 1) * (Number(z[2]) * 60 + Number(z[3])) : 0;
+  return new Date(d.getTime() + offsetMin * 60_000).toISOString().slice(0, 16) === input.slice(0, 16);
+}
+
 function length(s: string): number {
   return [...s].length;
 }
@@ -34,7 +41,7 @@ export function parseEventInput(
   // Only a full ISO date-time with its zone: a string without one would be read in the server's zone.
   const start = text(raw.startsAt);
   const startsAt = isoWithZone.test(start) ? new Date(start) : new Date(NaN);
-  if (Number.isNaN(startsAt.getTime())) fields.startsAt = 'Enter a date and time';
+  if (Number.isNaN(startsAt.getTime()) || !sameWallClock(start, startsAt)) fields.startsAt = 'Enter a date and time';
   else if (startsAt <= now) fields.startsAt = PAST_START;
 
   const cap = text(raw.capacity);
